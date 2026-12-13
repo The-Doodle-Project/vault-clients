@@ -8,7 +8,7 @@
     ariaCurrentWhenActive="page"
   >
     <!-- TDPVault: hexagon mark plus the wordmark as live text (see apps/web/TDP.md) -->
-    <bit-svg [content]="closedIcon()"></bit-svg>
+    <bit-svg [content]="closedIcon()" aria-hidden="true"></bit-svg>
     @if (sideNavService.open()) {
       <span class="tdp-nav-wordmark tw-truncate tw-text-fg-nav tw-text-xl">TDPVault</span>
     }
@@ -35,7 +35,7 @@
       ariaCurrentWhenActive="page"
     >
       <!-- TDPVault: hexagon mark plus the wordmark as live text (see apps/web/TDP.md) -->
-      <bit-svg [content]="closedIcon()"></bit-svg>
+      <bit-svg [content]="closedIcon()" aria-hidden="true"></bit-svg>
       @if (sideNavService.open()) {
         <span class="tdp-nav-wordmark tw-truncate tw-text-fg-nav tw-text-2xl">TDPVault</span>
       }
