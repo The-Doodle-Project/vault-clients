@@ -126,3 +126,12 @@ h2 {
 :focus-visible {
   outline-color: var(--focus);
 }
+
+/* Side-nav wordmark: the hexagon mark is an SVG, the name is live text in the display font
+   (libs/components/src/navigation/nav-logo.component.html). */
+.tdp-nav-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}

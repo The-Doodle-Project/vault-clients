@@ -1,14 +1,17 @@
 @if (sideNavService.version() === "vfo1") {
   <a
     [routerLink]="route()"
-    class="tw-relative tw-grow tw-flex tw-p-3 tw-rounded-xl tw-outline-none focus-visible:tw-ring focus-visible:tw-ring-inset focus-visible:tw-ring-border-nav-focus focus-visible:tw-bg-bg-nav-hover hover:tw-bg-bg-nav-hover [&_svg]:tw-w-[153px]"
-    [class]="!sideNavService.open() ? '[&_svg]:!tw-w-[20px]' : ''"
+    class="tw-relative tw-grow tw-flex tw-items-center tw-gap-2 tw-p-3 tw-rounded-xl tw-outline-none focus-visible:tw-ring focus-visible:tw-ring-inset focus-visible:tw-ring-border-nav-focus focus-visible:tw-bg-bg-nav-hover hover:tw-bg-bg-nav-hover [&_svg]:tw-w-[20px]"
     [attr.aria-label]="label()"
     [title]="label()"
     routerLinkActive
     ariaCurrentWhenActive="page"
   >
-    <bit-svg [content]="sideNavService.open() ? sideNavLogo : closedIcon()"></bit-svg>
+    <!-- TDPVault: hexagon mark plus the wordmark as live text (see apps/web/TDP.md) -->
+    <bit-svg [content]="closedIcon()" aria-hidden="true"></bit-svg>
+    @if (sideNavService.open()) {
+      <span class="tdp-nav-wordmark tw-truncate tw-text-fg-nav tw-text-xl">TDPVault</span>
+    }
   </a>
 } @else {
   <div
@@ -21,17 +24,21 @@
       'tw-pt-2': !sideNavService.isOverlay(),
     }"
   >
-    <!-- absolutely position the link svg to avoid shifting layout when sidenav is closed -->
+    <!-- fixed link height avoids shifting layout when the side nav is closed -->
     <a
       [routerLink]="route()"
-      class="tw-relative tw-p-3 tw-block tw-rounded-md tw-outline-none focus-visible:tw-ring focus-visible:tw-ring-inset focus-visible:tw-ring-border-nav-focus hover:tw-bg-bg-nav-hover tw-h-[73px] [&_svg]:tw-absolute [&_svg]:tw-inset-[.6875rem] [&_svg]:tw-w-[200px]"
-      [class]="!sideNavService.open() ? '!tw-h-[55px] [&_svg]:!tw-w-[26px]' : ''"
+      class="tw-relative tw-p-3 tw-rounded-md tw-outline-none focus-visible:tw-ring focus-visible:tw-ring-inset focus-visible:tw-ring-border-nav-focus hover:tw-bg-bg-nav-hover tw-h-[73px] tw-flex tw-items-center tw-gap-2 [&_svg]:tw-w-[26px] [&_svg]:tw-shrink-0"
+      [class]="!sideNavService.open() ? '!tw-h-[55px] tw-justify-center' : ''"
       [attr.aria-label]="label()"
       [title]="label()"
       routerLinkActive
       ariaCurrentWhenActive="page"
     >
-      <bit-svg [content]="sideNavService.open() ? openIcon() : closedIcon()"></bit-svg>
+      <!-- TDPVault: hexagon mark plus the wordmark as live text (see apps/web/TDP.md) -->
+      <bit-svg [content]="closedIcon()" aria-hidden="true"></bit-svg>
+      @if (sideNavService.open()) {
+        <span class="tdp-nav-wordmark tw-truncate tw-text-fg-nav tw-text-2xl">TDPVault</span>
+      }
     </a>
   </div>
 }

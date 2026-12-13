@@ -2,8 +2,7 @@ import { NgClass } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, inject } from "@angular/core";
 import { RouterLinkActive, RouterLink } from "@angular/router";
 
-import { BitwardenShield, SideNavLogo, SideNavLogoBeta, BitSvg } from "@bitwarden/assets/svg";
-import { flagEnabled } from "@bitwarden/common/platform/misc/flags";
+import { BitwardenShield, BitSvg } from "@bitwarden/assets/svg";
 
 import { SvgComponent } from "../svg/svg.component";
 
@@ -20,11 +19,6 @@ export class NavLogoComponent {
   protected readonly sideNavService = inject(SideNavService);
 
   /**
-   * The v2 side nav always displays this logo for the open state, regardless of `openIcon`.
-   */
-  protected readonly sideNavLogo = flagEnabled("prereleaseBuild") ? SideNavLogoBeta : SideNavLogo;
-
-  /**
    * Icon that is displayed when the side nav is closed
    *
    * @default BitwardenShield
@@ -32,7 +26,8 @@ export class NavLogoComponent {
   readonly closedIcon = input(BitwardenShield);
 
   /**
-   * Icon that is displayed when the side nav is open
+   * Unused in TDPVault: the open state shows `closedIcon` (the hexagon mark) plus the wordmark
+   * as text. Kept so upstream call sites and stories still compile.
    */
   readonly openIcon = input.required<BitSvg>();
 

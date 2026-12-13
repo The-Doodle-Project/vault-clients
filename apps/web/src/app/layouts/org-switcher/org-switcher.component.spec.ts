@@ -107,10 +107,10 @@ describe("OrgSwitcherComponent", () => {
     expect(tile.variant()).toBe(variant);
   });
 
-  it("shows the New organization item when the VFO1 foundation flag is off", () => {
+  it("hides the New organization item when the VFO1 foundation flag is off (TDPVault)", () => {
     render();
 
-    expect(newOrganizationItem()).toBeTruthy();
+    expect(newOrganizationItem()).toBeUndefined();
   });
 
   it("hides the New organization item when the VFO1 foundation flag is on", () => {
