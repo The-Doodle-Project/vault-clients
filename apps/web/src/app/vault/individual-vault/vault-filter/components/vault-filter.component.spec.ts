@@ -295,28 +295,10 @@ describe("VaultFilterComponent", () => {
   });
 
   describe("addOrganizationFilter", () => {
-    describe("add label", () => {
-      it('uses "newOrganization" when the VFO1 flag is off', async () => {
-        const section = await component.addOrganizationFilter();
+    it("never offers a new-organization add action (TDP-956)", async () => {
+      const section = await component.addOrganizationFilter();
 
-        expect(section.add?.text).toBe("newOrganization");
-      });
-
-      it('uses "newVault" when the VFO1 flag is on', async () => {
-        vfo1Enabled.mockReturnValue(true);
-
-        const section = await component.addOrganizationFilter();
-
-        expect(section.add?.text).toBe("newVault");
-      });
-
-      it("omits the add action when the SingleOrg policy applies", async () => {
-        policyService.policyAppliesToUser$.mockReturnValue(of(true));
-
-        const section = await component.addOrganizationFilter();
-
-        expect(section.add).toBeUndefined();
-      });
+      expect(section.add).toBeUndefined();
     });
   });
   describe("addControlledAccessFilter", () => {
