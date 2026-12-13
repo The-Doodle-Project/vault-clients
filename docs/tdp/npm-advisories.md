@@ -15,8 +15,9 @@ Checked 2026-12-13 with `npm audit --package-lock-only`.
 | `@angular/core`, `compiler`, `common`, `router`, `forms`, `platform-browser`, `animations`, `platform-browser-dynamic`, `compiler-cli` | 21.2.17 | 21.2.27 | XSS through i18n event-handler attributes, host-binding sanitisation bypass (GHSA-jhpw-976m-542j, GHSA-p297-fm68-3q8c, GHSA-jj27-h5hq-8x99, GHSA-hh8m-fm6v-7cvg) |
 | `node-forge` (root and `apps/cli`) | 1.4.0 | 1.4.4 | GHSA-4642-5mcj-2rqw, GHSA-6wvx-3r32-xmcg, GHSA-525v-9gp9-w22h |
 | `multer` (root and `apps/cli`) | 2.4.0 | 2.5.0 | GHSA-q7qp-rjg7-q26m |
-| `ws` | 8.22.0 | 8.23.2 | GHSA-37g9-w4hg-h9qr |
-| `axios`, `body-parser`, `follow-redirects`, `joi`, `cross-spawn`, `undici` (transitive) | various | latest in range | lockfile-only bumps |
+| `ws` (transitive; not pinned in any `package.json`) | 8.22.0 | 8.23.2 | GHSA-37g9-w4hg-h9qr |
+| `axios`, `body-parser`, `follow-redirects`, `joi`, `cross-spawn`, `undici` (root 7.30.0 to 7.30.5 and node-gyp's 6.29.0 to 6.29.2), `tar` 7.5.22 to 7.5.24 (still flagged, no fix offered) (transitive) | various | latest in range | lockfile-only bumps |
+| `@microsoft/signalr`'s nested `ws` 7.5.13 to 7.5.15; `@babel/parser`, `@babel/types` and their helpers; compiler-cli's nested `@babel/core` 7.29.0 to 7.29.7 | various | latest in range | lockfile-only bumps pulled in by the Angular update |
 
 The Angular packages move together because each peer-pins the others exactly.
 
