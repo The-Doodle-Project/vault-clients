@@ -49,6 +49,10 @@ Do not use `build:bit*` or `dist:bit*` (they pull in `bitwarden_license`).
   block in `navigation-switcher.component.html` without editing that template. Admin Console and
   Provider Portal entries are unchanged.
 - "New organization" item removed from `org-switcher.component.html`.
+- Vault filter panel: the "+ New organization" row (FILTERS > All vaults / My vault) is gone.
+  `addOrganizationFilter()` in `apps/web/src/app/vault/individual-vault/vault-filter/components/vault-filter.component.ts`
+  no longer sets `add` (it pointed at `/create-organization`). "All vaults" / "My vault" rows are unchanged.
+  Spec updated: `vault-filter.component.spec.ts`.
 - Specs updated: `product-switcher.service.spec.ts`, `org-switcher.component.spec.ts`.
 - Not changed: `moreFromBitwarden` / `passwordManager` locale strings (now unreferenced by these views),
   the Secrets Manager routes and landing page, and non-nav "Password Manager" text elsewhere.

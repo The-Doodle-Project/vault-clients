@@ -282,12 +282,7 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
       ),
     );
 
-    const addAction = !singleOrgPolicy
-      ? {
-          text: this.vfo1TerminologyService.enabled() ? "newVault" : "newOrganization",
-          route: "/create-organization",
-        }
-      : undefined;
+    // TDP-956: this fork has no organizations product, so no "New organization" upsell row.
 
     const orgFilterSection: VaultFilterSection = {
       data$: this.vaultFilterService.organizationTree$,
@@ -297,7 +292,6 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
       },
       action: this.applyOrganizationFilter as (orgNode: TreeNode<VaultFilterType>) => Promise<void>,
       options: { component: OrganizationOptionsComponent },
-      add: addAction,
       divider: true,
     };
 
