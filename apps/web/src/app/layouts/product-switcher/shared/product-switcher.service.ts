@@ -19,7 +19,6 @@ import {
   singleOrganizationPolicyApplies$,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -213,13 +212,6 @@ export class ProductSwitcherService {
               external: false,
             };
 
-        // Check if SM ads should be disabled for any organization
-        // SM ads are disabled if the user is a regular User (not Admin or Owner)
-        // in an organization that has useDisableSMAdsForUsers enabled
-        const shouldDisableSMAds = orgs.some(
-          (org) => org.useDisableSMAdsForUsers === true && org.type === OrganizationUserType.User,
-        );
-
         const products = {
           pm: {
             name: "Password Manager",
@@ -278,19 +270,10 @@ export class ProductSwitcherService {
         const bento: ProductSwitcherItem[] = [products.pm];
         const other: ProductSwitcherItem[] = [];
 
-        if (smOrg) {
-          bento.push(products.sm);
-        } else if (!shouldDisableSMAds) {
-          // Only show SM in "other" section if ads are not disabled
-          other.push(products.sm);
-        }
-
+        // TDPVault: no Secrets Manager entry and no "More from" upsells (Secrets Manager,
+        // Organizations). Upstream pushed products.sm / products.orgs here. See apps/web/TDP.md.
         if (acOrg) {
           bento.push(products.ac);
-        } else if (!userHasSingleOrgPolicy && !vfo1Enabled) {
-          // Offered only while VFO1 is off — flag-on, "Add plan" in Settings
-          // replaces the Organizations entry point.
-          other.push(products.orgs);
         }
 
         if (providers.length > 0) {

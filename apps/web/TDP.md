@@ -34,3 +34,21 @@ Do not use `build:bit*` or `dist:bit*` (they pull in `bitwarden_license`).
   `#175DDC` in index.html, manifest.json, browserconfig.xml).
 - Review `src/app-id.json` and `src/apple-app-site-association` (Bitwarden app IDs).
 - Delete the non-English locales; surface `gplAttribution` in an About/footer view.
+
+## Signed-in side nav brand (TDP-956)
+
+- Logo: `libs/components/src/navigation/nav-logo.component.html` no longer draws the Bitwarden
+  "Password Manager" wordmark (`PasswordManagerLogo` / `SideNavLogo`). It renders the hexagon-keyhole
+  mark (`BitwardenShield` in `libs/assets/src/svg/svgs/shield.ts`, already the TDPVault mark) plus the
+  text `TDPVault`. The text is live HTML set by `.tdp-nav-wordmark` in `scripts/tdp/brand/tdp-theme.css`
+  (display font `--font-serif`), not an SVG `<text>`. The `openIcon` input is kept but ignored.
+  The link label in `user-layout.component.html` is now `appLogoLabel` (was `passwordManager`).
+  This component is shared, so the Admin Console and provider navs get the same logo.
+- Upsells: `product-switcher.service.ts` no longer adds Secrets Manager (bento or "other") or
+  Organizations (other). `moreProducts` is therefore always empty, which hides the "More from ..."
+  block in `navigation-switcher.component.html` without editing that template. Admin Console and
+  Provider Portal entries are unchanged.
+- "New organization" item removed from `org-switcher.component.html`.
+- Specs updated: `product-switcher.service.spec.ts`, `org-switcher.component.spec.ts`.
+- Not changed: `moreFromBitwarden` / `passwordManager` locale strings (now unreferenced by these views),
+  the Secrets Manager routes and landing page, and non-nav "Password Manager" text elsewhere.

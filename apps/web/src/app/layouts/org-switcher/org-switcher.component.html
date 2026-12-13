@@ -43,13 +43,7 @@
         }
       </bit-nav-item>
     }
-    @if (!hideNewButton && !vfo1Enabled()) {
-      <bit-nav-item
-        icon="bwi-plus"
-        [text]="'newOrganization' | i18n"
-        route="/create-organization"
-      ></bit-nav-item>
-    }
+    <!-- TDPVault: the "New organization" item is removed (see apps/web/TDP.md). -->
     @if (!vfo1Enabled()) {
       <bit-nav-divider></bit-nav-divider>
     }

@@ -133,76 +133,34 @@ describe("ProductSwitcherService", () => {
       });
     });
 
-    describe("Secret Manager", () => {
-      it("is included in other when there are no organizations with SM", async () => {
-        initiateService();
-
-        const products = await firstValueFrom(service.products$);
-
-        expect(products.other.find((p) => p.name === "Secrets Manager")).toBeDefined();
-      });
-
-      it("overrides the other section name when the VFO1 flag is enabled", async () => {
-        vfo1Enabled = true;
-
-        initiateService();
-
-        const products = await firstValueFrom(service.products$);
-
-        expect(
-          products.other.find((p) => p.name === "Secrets Manager").otherProductOverrides.name,
-        ).toBe("getSecretsManager");
-      });
-
-      it("is included in bento when there is an organization with SM", async () => {
+    describe("Secrets Manager and Organizations upsells (TDPVault)", () => {
+      it("never offers Secrets Manager, with or without an SM organization", async () => {
         organizationService.organizations$.mockReturnValue(
-          of([
-            {
-              id: "1234",
-              canAccessSecretsManager: true,
-              enabled: true,
-            },
-          ] as Organization[]),
+          of([{ id: "1234", canAccessSecretsManager: true, enabled: true }] as Organization[]),
         );
 
         initiateService();
 
         const products = await firstValueFrom(service.products$);
 
-        expect(products.bento.find((p) => p.name === "Secrets Manager")).toBeDefined();
+        expect(products.bento.find((p) => p.name === "Secrets Manager")).toBeUndefined();
+        expect(products.other.find((p) => p.name === "Secrets Manager")).toBeUndefined();
+      });
+
+      it("never offers Organizations in other, on cloud or Self-Host", async () => {
+        initiateService();
+        let products = await firstValueFrom(service.products$);
+        expect(products.other).toEqual([]);
+
+        platformUtilsService.isSelfHost.mockReturnValue(true);
+        initiateService();
+        products = await firstValueFrom(service.products$);
+        expect(products.other).toEqual([]);
+        expect(products.bento.find((p) => p.name === "Admin Console")).toBeUndefined();
       });
     });
 
     describe("Admin/Organizations", () => {
-      it("includes Organizations with the internal route in other when there are organizations on cloud", async () => {
-        initiateService();
-
-        const products = await firstValueFrom(service.products$);
-
-        const organizations = products.other.find((p) => p.name === "Organizations");
-        expect(organizations).toBeDefined();
-        expect(organizations.marketingRoute.route).toBe("/create-organization");
-        expect(organizations.marketingRoute.external).toBe(false);
-
-        expect(products.other.find((p) => p.name === "Organizations")).toBeDefined();
-        expect(products.bento.find((p) => p.name === "Admin Console")).toBeUndefined();
-      });
-
-      it("includes Organizations with the external route in other when there are organizations on Self-Host", async () => {
-        platformUtilsService.isSelfHost.mockReturnValue(true);
-        initiateService();
-
-        const products = await firstValueFrom(service.products$);
-
-        const organizations = products.other.find((p) => p.name === "Organizations");
-        expect(organizations).toBeDefined();
-        expect(organizations.marketingRoute.route).toBe("https://bitwarden.com/products/business/");
-        expect(organizations.marketingRoute.external).toBe(true);
-
-        expect(products.other.find((p) => p.name === "Organizations")).toBeDefined();
-        expect(products.bento.find((p) => p.name === "Admin Console")).toBeUndefined();
-      });
-
       it("includes Admin Console in bento when a user has access to it", async () => {
         organizationService.organizations$.mockReturnValue(
           of([{ id: "1234", isOwner: true }] as Organization[]),
@@ -214,33 +172,6 @@ describe("ProductSwitcherService", () => {
 
         expect(products.bento.find((p) => p.name === "Admin Console")).toBeDefined();
         expect(products.other.find((p) => p.name === "Organizations")).toBeUndefined();
-      });
-
-      it("does not include Organizations when the user's single org policy is enabled", async () => {
-        singleOrgPolicyEnabled = true;
-        initiateService();
-        const products = await firstValueFrom(service.products$);
-
-        expect(products.other.find((p) => p.name === "Organizations")).not.toBeDefined();
-      });
-
-      it("does not include Organizations when the VFO1 foundation flag is enabled", async () => {
-        vfo1Enabled = true;
-        initiateService();
-
-        const products = await firstValueFrom(service.products$);
-
-        expect(products.other.find((p) => p.name === "Organizations")).not.toBeDefined();
-      });
-
-      it("does not include Organizations on Self-Host when the VFO1 foundation flag is enabled", async () => {
-        platformUtilsService.isSelfHost.mockReturnValue(true);
-        vfo1Enabled = true;
-        initiateService();
-
-        const products = await firstValueFrom(service.products$);
-
-        expect(products.other.find((p) => p.name === "Organizations")).not.toBeDefined();
       });
     });
 
@@ -276,18 +207,6 @@ describe("ProductSwitcherService", () => {
       expect(isActive).toBe(true);
     });
 
-    it("marks Secret Manager as active", async () => {
-      router.url = "/sm/";
-
-      initiateService();
-
-      const products = await firstValueFrom(service.products$);
-
-      const { isActive } = products.other.find((p) => p.name === "Secrets Manager");
-
-      expect(isActive).toBe(true);
-    });
-
     it("marks Admin Console as active", async () => {
       organizationService.organizations$.mockReturnValue(
         of([{ id: "1234", isOwner: true }] as Organization[]),
@@ -315,37 +234,6 @@ describe("ProductSwitcherService", () => {
       const { isActive } = products.bento.find((p) => p.name === "Provider Portal");
 
       expect(isActive).toBe(true);
-    });
-  });
-
-  describe("current org path", () => {
-    it("updates secrets manager path when the org id is found in the path", async () => {
-      router.url = "/sm/4243";
-
-      organizationService.organizations$.mockReturnValue(
-        of([
-          {
-            id: "23443234",
-            canAccessSecretsManager: true,
-            enabled: true,
-            name: "Org 2",
-          },
-          {
-            id: "4243",
-            canAccessSecretsManager: true,
-            enabled: true,
-            name: "Org 32",
-          },
-        ] as Organization[]),
-      );
-
-      initiateService();
-
-      const products = await firstValueFrom(service.products$);
-
-      const { appRoute } = products.bento.find((p) => p.name === "Secrets Manager");
-
-      expect(appRoute).toEqual(["/sm", "4243"]);
     });
   });
 
