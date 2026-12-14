@@ -12,26 +12,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install and build
+      - name: Build, brand and zip each browser
+        # Each browser build overwrites apps/browser/build, so it is branded and zipped before the next one runs.
         run: |
           set -eu
           npm ci
-          cd apps/browser
-          for b in chrome edge firefox; do
-            npm run "dist:$b" || npm run "build:$b"
-          done
-      - name: Collect zips
-        run: |
-          set -eu
           mkdir -p out
-          cd apps/browser
           for b in chrome edge firefox; do
-            if ls dist/*"$b"*.zip >/dev/null 2>&1; then cp dist/*"$b"*.zip ../../out/; \
-            else (cd build && zip -qr "../../../out/tdpvault-$b.zip" .); fi
+            (cd apps/browser && { npm run "dist:$b" || npm run "build:$b"; })
+            node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
+            if ls apps/browser/dist/*"$b"*.zip >/dev/null 2>&1; then
+              # dist:* already zipped the unbranded build; rezip the branded build dir instead
+              rm -f apps/browser/dist/*"$b"*.zip
+            fi
+            (cd apps/browser/build && zip -qr "../../../out/tdpvault-$b.zip" .)
           done
-          ls -l ../../out
+          ls -l out
       - name: Brand check on the build
-        run: node scripts/check-brand.mjs --app apps/browser/build || true
+        run: node scripts/check-brand.mjs --app apps/browser/build
       - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3
         with:
           name: tdpvault-extension
