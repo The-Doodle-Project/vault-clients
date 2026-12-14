@@ -1,0 +1,818 @@
+{
+  "$comment": "Every bwi-* class of the upstream icon font mapped to one icon file. set: phosphor|tabler; icon: file stem; weight: phosphor weight (regular default, fill, bold ...); style: tabler outline|filled. Aliases share a file. needsApproval lists picks a human should confirm.",
+  "icons": {
+    "access-connector": {
+      "set": "phosphor",
+      "icon": "plugs-connected"
+    },
+    "accessibility": {
+      "set": "phosphor",
+      "icon": "person-simple-circle"
+    },
+    "add": {
+      "set": "phosphor",
+      "icon": "plus"
+    },
+    "add-circle": {
+      "set": "phosphor",
+      "icon": "plus-circle"
+    },
+    "admin-console": {
+      "set": "phosphor",
+      "icon": "squares-four"
+    },
+    "angle-down": {
+      "set": "phosphor",
+      "icon": "caret-down"
+    },
+    "angle-left": {
+      "set": "phosphor",
+      "icon": "caret-left"
+    },
+    "angle-right": {
+      "set": "phosphor",
+      "icon": "caret-right"
+    },
+    "angle-up": {
+      "set": "phosphor",
+      "icon": "caret-up"
+    },
+    "angle-up-down": {
+      "set": "phosphor",
+      "icon": "caret-up-down"
+    },
+    "archive": {
+      "set": "phosphor",
+      "icon": "archive"
+    },
+    "arrow-down": {
+      "set": "phosphor",
+      "icon": "arrow-down"
+    },
+    "arrow-filled-down": {
+      "set": "phosphor",
+      "icon": "caret-down",
+      "weight": "fill"
+    },
+    "arrow-filled-left": {
+      "set": "phosphor",
+      "icon": "caret-left",
+      "weight": "fill"
+    },
+    "arrow-filled-right": {
+      "set": "phosphor",
+      "icon": "caret-right",
+      "weight": "fill"
+    },
+    "arrow-filled-up": {
+      "set": "phosphor",
+      "icon": "caret-up",
+      "weight": "fill"
+    },
+    "arrow-left": {
+      "set": "phosphor",
+      "icon": "arrow-left"
+    },
+    "arrow-right": {
+      "set": "phosphor",
+      "icon": "arrow-right"
+    },
+    "arrow-up": {
+      "set": "phosphor",
+      "icon": "arrow-up"
+    },
+    "attach": {
+      "set": "phosphor",
+      "icon": "paperclip"
+    },
+    "autofill": {
+      "set": "phosphor",
+      "icon": "textbox"
+    },
+    "bank": {
+      "set": "phosphor",
+      "icon": "bank"
+    },
+    "bitcoin": {
+      "set": "phosphor",
+      "icon": "currency-btc"
+    },
+    "bitwarden-shield": {
+      "set": "phosphor",
+      "icon": "shield"
+    },
+    "browser": {
+      "set": "phosphor",
+      "icon": "browser"
+    },
+    "bug": {
+      "set": "phosphor",
+      "icon": "bug"
+    },
+    "business": {
+      "set": "phosphor",
+      "icon": "buildings"
+    },
+    "calendar": {
+      "set": "phosphor",
+      "icon": "calendar-blank"
+    },
+    "camera": {
+      "set": "phosphor",
+      "icon": "camera"
+    },
+    "check": {
+      "set": "phosphor",
+      "icon": "check"
+    },
+    "check-circle": {
+      "set": "phosphor",
+      "icon": "check-circle"
+    },
+    "circle": {
+      "set": "phosphor",
+      "icon": "circle"
+    },
+    "clear": {
+      "set": "phosphor",
+      "icon": "x-circle"
+    },
+    "clock": {
+      "set": "phosphor",
+      "icon": "clock"
+    },
+    "close": {
+      "set": "phosphor",
+      "icon": "x"
+    },
+    "collapse-nav": {
+      "set": "phosphor",
+      "icon": "caret-double-left"
+    },
+    "collection": {
+      "set": "phosphor",
+      "icon": "stack"
+    },
+    "collection-shared": {
+      "set": "phosphor",
+      "icon": "stack-plus"
+    },
+    "copy": {
+      "set": "phosphor",
+      "icon": "copy"
+    },
+    "credit-card": {
+      "set": "phosphor",
+      "icon": "credit-card"
+    },
+    "dashboard": {
+      "set": "phosphor",
+      "icon": "gauge"
+    },
+    "delete": {
+      "set": "phosphor",
+      "icon": "trash"
+    },
+    "desktop": {
+      "set": "phosphor",
+      "icon": "desktop"
+    },
+    "desktop-user": {
+      "set": "phosphor",
+      "icon": "desktop-tower"
+    },
+    "diamond": {
+      "set": "phosphor",
+      "icon": "diamond"
+    },
+    "dollar": {
+      "set": "phosphor",
+      "icon": "currency-dollar"
+    },
+    "download": {
+      "set": "phosphor",
+      "icon": "download-simple"
+    },
+    "drag": {
+      "set": "phosphor",
+      "icon": "dots-six-vertical"
+    },
+    "duplicate": {
+      "set": "phosphor",
+      "icon": "files"
+    },
+    "edit": {
+      "set": "phosphor",
+      "icon": "note-pencil"
+    },
+    "edit-alt": {
+      "set": "phosphor",
+      "icon": "pencil-simple"
+    },
+    "encrypted": {
+      "set": "phosphor",
+      "icon": "lock-key"
+    },
+    "error": {
+      "set": "phosphor",
+      "icon": "warning-circle"
+    },
+    "expand-nav": {
+      "set": "phosphor",
+      "icon": "caret-double-right"
+    },
+    "extension": {
+      "set": "phosphor",
+      "icon": "puzzle-piece"
+    },
+    "external-link": {
+      "set": "phosphor",
+      "icon": "arrow-square-out"
+    },
+    "family": {
+      "set": "phosphor",
+      "icon": "users-four"
+    },
+    "file": {
+      "set": "phosphor",
+      "icon": "file"
+    },
+    "file-text": {
+      "set": "phosphor",
+      "icon": "file-text"
+    },
+    "filter": {
+      "set": "phosphor",
+      "icon": "funnel"
+    },
+    "folder": {
+      "set": "phosphor",
+      "icon": "folder"
+    },
+    "generate": {
+      "set": "phosphor",
+      "icon": "magic-wand"
+    },
+    "gift": {
+      "set": "phosphor",
+      "icon": "gift"
+    },
+    "grid": {
+      "set": "phosphor",
+      "icon": "squares-four"
+    },
+    "groups": {
+      "set": "phosphor",
+      "icon": "users-three"
+    },
+    "handshake": {
+      "set": "phosphor",
+      "icon": "handshake"
+    },
+    "hashtag": {
+      "set": "phosphor",
+      "icon": "hash"
+    },
+    "help": {
+      "set": "phosphor",
+      "icon": "question"
+    },
+    "identity": {
+      "set": "phosphor",
+      "icon": "identification-card"
+    },
+    "info": {
+      "set": "phosphor",
+      "icon": "info"
+    },
+    "key": {
+      "set": "phosphor",
+      "icon": "key"
+    },
+    "list": {
+      "set": "phosphor",
+      "icon": "list"
+    },
+    "list-alt": {
+      "set": "phosphor",
+      "icon": "list-dashes"
+    },
+    "loading": {
+      "set": "phosphor",
+      "icon": "spinner"
+    },
+    "lock": {
+      "set": "phosphor",
+      "icon": "lock"
+    },
+    "lock-filled": {
+      "set": "phosphor",
+      "icon": "lock",
+      "weight": "fill"
+    },
+    "login": {
+      "set": "phosphor",
+      "icon": "globe"
+    },
+    "mail": {
+      "set": "phosphor",
+      "icon": "envelope-simple"
+    },
+    "managed-credential": {
+      "set": "phosphor",
+      "icon": "identification-badge"
+    },
+    "mobile": {
+      "set": "phosphor",
+      "icon": "device-mobile"
+    },
+    "more-horizontal": {
+      "set": "phosphor",
+      "icon": "dots-three"
+    },
+    "more-vertical": {
+      "set": "phosphor",
+      "icon": "dots-three-vertical"
+    },
+    "msp": {
+      "set": "phosphor",
+      "icon": "briefcase"
+    },
+    "new-window": {
+      "set": "phosphor",
+      "icon": "browsers"
+    },
+    "note": {
+      "set": "phosphor",
+      "icon": "note"
+    },
+    "notifications": {
+      "set": "phosphor",
+      "icon": "bell"
+    },
+    "numbered-list": {
+      "set": "phosphor",
+      "icon": "list-numbers"
+    },
+    "palette": {
+      "set": "phosphor",
+      "icon": "palette"
+    },
+    "passkey": {
+      "set": "phosphor",
+      "icon": "fingerprint"
+    },
+    "passport": {
+      "set": "phosphor",
+      "icon": "book-bookmark"
+    },
+    "pause-circle": {
+      "set": "phosphor",
+      "icon": "pause-circle"
+    },
+    "paypal": {
+      "set": "phosphor",
+      "icon": "paypal-logo"
+    },
+    "pin": {
+      "set": "phosphor",
+      "icon": "push-pin"
+    },
+    "receipt": {
+      "set": "phosphor",
+      "icon": "receipt"
+    },
+    "redo": {
+      "set": "phosphor",
+      "icon": "arrow-clockwise"
+    },
+    "refresh": {
+      "set": "phosphor",
+      "icon": "arrows-clockwise"
+    },
+    "resume": {
+      "set": "phosphor",
+      "icon": "play-circle"
+    },
+    "rocket": {
+      "set": "phosphor",
+      "icon": "rocket"
+    },
+    "search": {
+      "set": "phosphor",
+      "icon": "magnifying-glass"
+    },
+    "send": {
+      "set": "phosphor",
+      "icon": "paper-plane-tilt"
+    },
+    "settings": {
+      "set": "phosphor",
+      "icon": "gear"
+    },
+    "settings-filled": {
+      "set": "phosphor",
+      "icon": "gear",
+      "weight": "fill"
+    },
+    "share": {
+      "set": "phosphor",
+      "icon": "share-network"
+    },
+    "share-link": {
+      "set": "phosphor",
+      "icon": "link"
+    },
+    "shared-folder": {
+      "set": "phosphor",
+      "icon": "folder-user"
+    },
+    "sign-in": {
+      "set": "phosphor",
+      "icon": "sign-in"
+    },
+    "sign-out": {
+      "set": "phosphor",
+      "icon": "sign-out"
+    },
+    "sliders": {
+      "set": "phosphor",
+      "icon": "sliders-horizontal"
+    },
+    "sso": {
+      "set": "phosphor",
+      "icon": "shield-check"
+    },
+    "star": {
+      "set": "phosphor",
+      "icon": "star"
+    },
+    "star-filled": {
+      "set": "phosphor",
+      "icon": "star",
+      "weight": "fill"
+    },
+    "subtract": {
+      "set": "phosphor",
+      "icon": "minus"
+    },
+    "subtract-circle": {
+      "set": "phosphor",
+      "icon": "minus-circle"
+    },
+    "tag": {
+      "set": "phosphor",
+      "icon": "tag"
+    },
+    "target-system": {
+      "set": "phosphor",
+      "icon": "crosshair"
+    },
+    "terminal": {
+      "set": "phosphor",
+      "icon": "terminal-window"
+    },
+    "unarchive": {
+      "set": "phosphor",
+      "icon": "tray-arrow-up"
+    },
+    "undo": {
+      "set": "phosphor",
+      "icon": "arrow-counter-clockwise"
+    },
+    "unlock": {
+      "set": "phosphor",
+      "icon": "lock-open"
+    },
+    "unpin": {
+      "set": "phosphor",
+      "icon": "push-pin-slash"
+    },
+    "upload": {
+      "set": "phosphor",
+      "icon": "upload-simple"
+    },
+    "user": {
+      "set": "phosphor",
+      "icon": "user"
+    },
+    "vault": {
+      "set": "phosphor",
+      "icon": "vault"
+    },
+    "visibility": {
+      "set": "phosphor",
+      "icon": "eye"
+    },
+    "visibility-off": {
+      "set": "phosphor",
+      "icon": "eye-slash"
+    },
+    "warning": {
+      "set": "phosphor",
+      "icon": "warning"
+    },
+    "wireless": {
+      "set": "phosphor",
+      "icon": "wifi-high"
+    },
+    "wrench": {
+      "set": "phosphor",
+      "icon": "wrench"
+    },
+    "bell": {
+      "set": "phosphor",
+      "icon": "bell"
+    },
+    "billing": {
+      "set": "phosphor",
+      "icon": "receipt"
+    },
+    "brush": {
+      "set": "phosphor",
+      "icon": "palette"
+    },
+    "cli": {
+      "set": "phosphor",
+      "icon": "terminal-window"
+    },
+    "clone": {
+      "set": "phosphor",
+      "icon": "copy"
+    },
+    "cog": {
+      "set": "phosphor",
+      "icon": "gear"
+    },
+    "cog-f": {
+      "set": "phosphor",
+      "icon": "gear",
+      "weight": "fill"
+    },
+    "down-solid": {
+      "set": "phosphor",
+      "icon": "caret-down",
+      "weight": "fill"
+    },
+    "drag-and-drop": {
+      "set": "phosphor",
+      "icon": "dots-six-vertical"
+    },
+    "ellipsis-h": {
+      "set": "phosphor",
+      "icon": "dots-three"
+    },
+    "ellipsis-v": {
+      "set": "phosphor",
+      "icon": "dots-three-vertical"
+    },
+    "envelope": {
+      "set": "phosphor",
+      "icon": "envelope-simple"
+    },
+    "exclamation-triangle": {
+      "set": "phosphor",
+      "icon": "warning"
+    },
+    "eye": {
+      "set": "phosphor",
+      "icon": "eye"
+    },
+    "eye-slash": {
+      "set": "phosphor",
+      "icon": "eye-slash"
+    },
+    "files": {
+      "set": "phosphor",
+      "icon": "files"
+    },
+    "globe": {
+      "set": "phosphor",
+      "icon": "globe"
+    },
+    "id-card": {
+      "set": "phosphor",
+      "icon": "identification-card"
+    },
+    "import": {
+      "set": "phosphor",
+      "icon": "upload-simple"
+    },
+    "info-circle": {
+      "set": "phosphor",
+      "icon": "info"
+    },
+    "lock-encrypted": {
+      "set": "phosphor",
+      "icon": "lock-key"
+    },
+    "lock-f": {
+      "set": "phosphor",
+      "icon": "lock",
+      "weight": "fill"
+    },
+    "minus-circle": {
+      "set": "phosphor",
+      "icon": "minus-circle"
+    },
+    "paperclip": {
+      "set": "phosphor",
+      "icon": "paperclip"
+    },
+    "pencil": {
+      "set": "phosphor",
+      "icon": "pencil-simple"
+    },
+    "pencil-square": {
+      "set": "phosphor",
+      "icon": "note-pencil"
+    },
+    "plus": {
+      "set": "phosphor",
+      "icon": "plus"
+    },
+    "plus-circle": {
+      "set": "phosphor",
+      "icon": "plus-circle"
+    },
+    "popout": {
+      "set": "phosphor",
+      "icon": "browsers"
+    },
+    "premium": {
+      "set": "phosphor",
+      "icon": "diamond"
+    },
+    "provider": {
+      "set": "phosphor",
+      "icon": "handshake"
+    },
+    "puzzle": {
+      "set": "phosphor",
+      "icon": "puzzle-piece"
+    },
+    "question-circle": {
+      "set": "phosphor",
+      "icon": "question"
+    },
+    "shield": {
+      "set": "phosphor",
+      "icon": "shield"
+    },
+    "spinner": {
+      "set": "phosphor",
+      "icon": "spinner"
+    },
+    "star-f": {
+      "set": "phosphor",
+      "icon": "star",
+      "weight": "fill"
+    },
+    "sticky-note": {
+      "set": "phosphor",
+      "icon": "note"
+    },
+    "trash": {
+      "set": "phosphor",
+      "icon": "trash"
+    },
+    "universal-access": {
+      "set": "phosphor",
+      "icon": "person-simple-circle"
+    },
+    "up-down-btn": {
+      "set": "phosphor",
+      "icon": "caret-up-down"
+    },
+    "up-solid": {
+      "set": "phosphor",
+      "icon": "caret-up",
+      "weight": "fill"
+    },
+    "user-monitor": {
+      "set": "phosphor",
+      "icon": "desktop-tower"
+    },
+    "users": {
+      "set": "phosphor",
+      "icon": "users-three"
+    }
+  },
+  "needsApproval": [
+    {
+      "bwi": "admin-console",
+      "proposed": "phosphor:squares-four",
+      "where": "product switcher entry (apps/web/src/app/layouts/product-switcher/shared/product-switcher.service.ts)"
+    },
+    {
+      "bwi": "access-connector",
+      "proposed": "phosphor:plugs-connected",
+      "where": "not referenced in templates (defined upstream only)"
+    },
+    {
+      "bwi": "managed-credential",
+      "proposed": "phosphor:identification-badge",
+      "where": "not referenced in templates (defined upstream only)"
+    },
+    {
+      "bwi": "target-system",
+      "proposed": "phosphor:crosshair",
+      "where": "not referenced in templates (defined upstream only)"
+    },
+    {
+      "bwi": "msp",
+      "proposed": "phosphor:briefcase",
+      "where": "web organization layout nav (apps/web/src/app/admin-console/organizations/layouts/organization-layout.component.html)"
+    },
+    {
+      "bwi": "sso",
+      "proposed": "phosphor:shield-check",
+      "where": "not referenced in templates (defined upstream only)"
+    },
+    {
+      "bwi": "passkey",
+      "proposed": "phosphor:fingerprint",
+      "where": "login screen and unlock-via-prf (libs/auth/src/angular/login/login.component.html, libs/key-management-ui/src/lock/components/unlock-via-prf.component.ts)"
+    },
+    {
+      "bwi": "passport",
+      "proposed": "phosphor:book-bookmark",
+      "where": "item type menu and share dialog (libs/common/src/vault/types/cipher-menu-items.ts, libs/tools/share/.../share-item-form.component.ts)"
+    },
+    {
+      "bwi": "generate",
+      "proposed": "phosphor:magic-wand",
+      "where": "web user layout and input-password (apps/web/src/app/layouts/user-layout.component.html, libs/auth/src/angular/input-password/input-password.component.html)"
+    },
+    {
+      "bwi": "autofill",
+      "proposed": "phosphor:textbox",
+      "where": "not referenced in templates (defined upstream only)"
+    },
+    {
+      "bwi": "collapse-nav",
+      "proposed": "phosphor:caret-double-left",
+      "where": "side nav toggle (libs/components/src/navigation/side-nav.component.html)"
+    },
+    {
+      "bwi": "expand-nav",
+      "proposed": "phosphor:caret-double-right",
+      "where": "side nav toggle (libs/components/src/navigation/side-nav.component.html)"
+    },
+    {
+      "bwi": "collection",
+      "proposed": "phosphor:stack",
+      "where": "share item form, vault batch bar (libs/tools/share/.../share-item-form.component.html, libs/vault/.../vault-batch-action.component.ts)"
+    },
+    {
+      "bwi": "collection-shared",
+      "proposed": "phosphor:stack-plus",
+      "where": "extension FIDO2 row and vault list filters (apps/browser/src/vault/popup/components/vault/vault-list-filters/vault-list-filters.component.html)"
+    },
+    {
+      "bwi": "shared-folder",
+      "proposed": "phosphor:folder-user",
+      "where": "extension vault list table and importer destination (apps/browser/.../vault-popup-list-table.component.html, libs/importer/.../import-destination.component.ts)"
+    },
+    {
+      "bwi": "desktop-user",
+      "proposed": "phosphor:desktop-tower",
+      "where": "not referenced in templates (alias user-monitor)"
+    },
+    {
+      "bwi": "resume",
+      "proposed": "phosphor:play-circle",
+      "where": "not referenced in templates (defined upstream only)"
+    },
+    {
+      "bwi": "wireless",
+      "proposed": "phosphor:wifi-high",
+      "where": "not referenced in templates (defined upstream only)"
+    },
+    {
+      "bwi": "bitcoin",
+      "proposed": "phosphor:currency-btc",
+      "where": "web billing: add account credit dialog, billing history (apps/web/src/app/billing/...)"
+    },
+    {
+      "bwi": "paypal",
+      "proposed": "phosphor:paypal-logo",
+      "where": "web billing: change plan dialog, add account credit dialog (apps/web/src/app/billing/...)"
+    },
+    {
+      "bwi": "bitwarden-shield",
+      "proposed": "phosphor:shield",
+      "where": "web vault onboarding (apps/web/src/app/vault/individual-vault/vault-onboarding/vault-onboarding.component.html); alias shield"
+    },
+    {
+      "bwi": "drag",
+      "proposed": "phosphor:dots-six-vertical",
+      "where": "not referenced in templates (alias drag-and-drop)"
+    },
+    {
+      "bwi": "family",
+      "proposed": "phosphor:users-four",
+      "where": "extension vault list filters, importer destination (apps/browser/src/vault/popup/services/vault-popup-list-filters.service.ts, libs/importer/.../import-destination.component.ts)"
+    }
+  ]
+}
