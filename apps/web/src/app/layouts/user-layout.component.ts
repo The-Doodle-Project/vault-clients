@@ -14,6 +14,7 @@ import {
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { TDP_PREMIUM_FOR_ALL } from "@bitwarden/common/billing/tdp-premium";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
@@ -67,6 +68,8 @@ export class UserLayoutComponent implements OnInit {
     map((disableSend) => !disableSend),
   );
   protected subscriptionRoute$: Observable<string | null>;
+  /** TDPVault: no paid plans, so no "Add plan" nav item. */
+  protected readonly tdpPremiumForAll = TDP_PREMIUM_FOR_ALL;
 
   protected readonly coachmarkService = inject(CoachmarkService);
   protected readonly sideNavService = inject(SideNavService);

@@ -14,6 +14,14 @@ import {
   DefaultBillingAccountProfileStateService,
 } from "./billing-account-profile-state.service";
 
+// TDPVault: the switch is a module constant; make it togglable so upstream behavior stays covered.
+let mockTdpPremiumForAll = false;
+jest.mock("../../tdp-premium", () => ({
+  get TDP_PREMIUM_FOR_ALL() {
+    return mockTdpPremiumForAll;
+  },
+}));
+
 describe("BillingAccountProfileStateService", () => {
   let stateProvider: FakeStateProvider;
   let sut: DefaultBillingAccountProfileStateService;
@@ -35,7 +43,17 @@ describe("BillingAccountProfileStateService", () => {
   });
 
   afterEach(() => {
+    mockTdpPremiumForAll = false;
     return jest.resetAllMocks();
+  });
+
+  describe("TDP_PREMIUM_FOR_ALL", () => {
+    it("reports premium from any source and personally with no stored profile", async () => {
+      mockTdpPremiumForAll = true;
+
+      expect(await firstValueFrom(sut.hasPremiumFromAnySource$(userId))).toBe(true);
+      expect(await firstValueFrom(sut.hasPremiumPersonally$(userId))).toBe(true);
+    });
   });
 
   describe("hasPremiumFromAnyOrganization$", () => {
