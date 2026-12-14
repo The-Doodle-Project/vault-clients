@@ -148,7 +148,11 @@ export function iconsOnly(dir) {
     throw new Error(`icon layer did not apply: no bwi-font @font-face in any CSS under ${dir} (upstream changed?)`);
   const removed = dropBwiFontFiles(dir);
   const name = writeIcons(dir);
-  for (const f of walk(dir).filter((p) => p.endsWith(".html"))) linkIcons(dir, f, name);
+  // Only the extension's own pages need it: the popup and, when present, the options page.
+  const pages = ["popup/index.html", "popup/options.html", "options/index.html"]
+    .map((r) => path.join(dir, r))
+    .filter((f) => fs.existsSync(f));
+  for (const f of pages) linkIcons(dir, f, name);
   console.log(`icon layer applied to ${patched} CSS file(s), ${removed} font file(s) removed, ${name}`);
 }
 

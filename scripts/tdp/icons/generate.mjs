@@ -43,7 +43,9 @@ export function svgToDataUri(svg) {
 }
 
 // :where() keeps the base at zero specificity so upstream helpers (.bwi-fw, .bwi-lg ...) still win.
-const BASE = `:where(.bwi){display:inline-block;width:1em;height:1em;line-height:1;vertical-align:-.125em;font-style:normal;background-color:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-image:var(--bwi-img);mask-image:var(--bwi-img)}`;
+// The base only sizes the box; the paint (background + mask) is gated on a glyph class so a bare .bwi stays invisible
+// (an unset --bwi-img would leave no mask and fill the whole box). content-box + mask-origin/clip keep padding unpainted.
+const BASE = `:where(.bwi){display:inline-block;box-sizing:content-box;flex-shrink:0;width:1em;height:1em;line-height:1;vertical-align:-.125em;font-style:normal}:where(.bwi[class*="bwi-"]){background-color:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-origin:content-box;mask-origin:content-box;-webkit-mask-clip:content-box;mask-clip:content-box;-webkit-mask-image:var(--bwi-img);mask-image:var(--bwi-img)}@media (forced-colors:active){:where(.bwi[class*="bwi-"]){forced-color-adjust:none;background-color:CanvasText}}
 
 export function buildCss({ mapping = loadMapping(), iconDir = ICON_DIR } = {}) {
   const groups = new Map();
