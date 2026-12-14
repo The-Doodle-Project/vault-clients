@@ -58,8 +58,14 @@ test("generated css has a class for all 171 names, masks, and no @font-face", ()
   assert.doesNotMatch(css, /:where\(\.bwi\)\{[^}]*background-color/);
   assert.match(css, /:where\(\.bwi\)\{[^}]*box-sizing:content-box/);
   assert.match(css, /:where\(\.bwi\)\{[^}]*flex-shrink:0/);
-  assert.match(css, /-webkit-mask-origin:content-box;mask-origin:content-box;-webkit-mask-clip:content-box;mask-clip:content-box/);
-  assert.match(css, /@media \(forced-colors:active\)\{:where\(\.bwi\[class\*="bwi-"\]\)\{forced-color-adjust:none;background-color:CanvasText\}\}/);
+  assert.match(
+    css,
+    /-webkit-mask-origin:content-box;mask-origin:content-box;-webkit-mask-clip:content-box;mask-clip:content-box/,
+  );
+  assert.match(
+    css,
+    /@media \(forced-colors:active\)\{:where\(\.bwi\[class\*="bwi-"\]\)\{forced-color-adjust:none;background-color:CanvasText\}\}/,
+  );
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
 });
 
@@ -83,7 +89,13 @@ test("iconsOnly drops the font, its rules and files, and links the stylesheet", 
   assert.doesNotMatch(css, /@font-face|bwi-font|:before/);
   assert.match(css, /a\{color:red\}/);
   assert.ok(!fs.existsSync(path.join(dir, "bwi-font.abc.woff2")));
-  assert.match(fs.readFileSync(path.join(dir, "popup", "index.html"), "utf8"), /href="\.\.\/tdp-icons\.[0-9a-f]{10}\.css"/);
+  assert.match(
+    fs.readFileSync(path.join(dir, "popup", "index.html"), "utf8"),
+    /href="\.\.\/tdp-icons\.[0-9a-f]{10}\.css"/,
+  );
   assert.doesNotMatch(fs.readFileSync(path.join(dir, "background.html"), "utf8"), /tdp-icons/);
-  assert.throws(() => iconsOnly(fs.mkdtempSync(path.join(os.tmpdir(), "tdpicons-"))), /did not apply/);
+  assert.throws(
+    () => iconsOnly(fs.mkdtempSync(path.join(os.tmpdir(), "tdpicons-"))),
+    /did not apply/,
+  );
 });

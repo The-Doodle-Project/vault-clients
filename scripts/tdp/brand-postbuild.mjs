@@ -29,10 +29,7 @@ export function stripBwiFont(css) {
   };
   drop("bwi-font-face-removed", /@font-face\s*\{[^}]*font-family:\s*["']?bwi-font["']?[^}]*\}/g);
   drop("bwi-font-family-removed", /font-family:\s*["']?bwi-font["']?[^;}]*(?:;|(?=\}))/g);
-  drop(
-    "bwi-glyph-rules-removed",
-    /(?:\.bwi-[a-z0-9-]+::?before\s*,?\s*)+\{[^}]*\}/g,
-  );
+  drop("bwi-glyph-rules-removed", /(?:\.bwi-[a-z0-9-]+::?before\s*,?\s*)+\{[^}]*\}/g);
   return { css, applied };
 }
 
@@ -145,7 +142,9 @@ export function iconsOnly(dir) {
     }
   }
   if (!seen.has("bwi-font-face-removed"))
-    throw new Error(`icon layer did not apply: no bwi-font @font-face in any CSS under ${dir} (upstream changed?)`);
+    throw new Error(
+      `icon layer did not apply: no bwi-font @font-face in any CSS under ${dir} (upstream changed?)`,
+    );
   const removed = dropBwiFontFiles(dir);
   const name = writeIcons(dir);
   // Only the extension's own pages need it: the popup and, when present, the options page.
@@ -153,7 +152,9 @@ export function iconsOnly(dir) {
     .map((r) => path.join(dir, r))
     .filter((f) => fs.existsSync(f));
   for (const f of pages) linkIcons(dir, f, name);
-  console.log(`icon layer applied to ${patched} CSS file(s), ${removed} font file(s) removed, ${name}`);
+  console.log(
+    `icon layer applied to ${patched} CSS file(s), ${removed} font file(s) removed, ${name}`,
+  );
 }
 
 export function main(dir) {
@@ -173,7 +174,9 @@ export function main(dir) {
   const all = walk(dir);
   const seen = new Set();
   let cssFiles = 0;
-  for (const f of all.filter((p) => p.endsWith(".css") && !/tdp-(theme|icons)\.[0-9a-f]+\.css$/.test(p))) {
+  for (const f of all.filter(
+    (p) => p.endsWith(".css") && !/tdp-(theme|icons)\.[0-9a-f]+\.css$/.test(p),
+  )) {
     const { css, applied } = patchCss(fs.readFileSync(f, "utf8"));
     fs.writeFileSync(f, css);
     applied.forEach((a) => seen.add(a));
@@ -214,7 +217,9 @@ export function main(dir) {
     throw new Error(
       `brand layer did not apply: ${cssFiles === 0 ? "no CSS found" : `no match for ${missing.join(", ")}`} (upstream changed? update scripts/tdp/brand-postbuild.mjs)`,
     );
-  console.log(`brand layer applied to ${cssFiles} CSS file(s), ${removedFonts} icon font file(s) removed: ${[...seen].sort().join(", ")}`);
+  console.log(
+    `brand layer applied to ${cssFiles} CSS file(s), ${removedFonts} icon font file(s) removed: ${[...seen].sort().join(", ")}`,
+  );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

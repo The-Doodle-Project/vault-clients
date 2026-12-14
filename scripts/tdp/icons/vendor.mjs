@@ -26,5 +26,7 @@ export function vendor(pkgDirs) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [ph, tb] = process.argv.slice(2);
-  console.log(`vendored ${vendor({ phosphor: ph && path.join(ph, "assets"), tabler: tb && path.join(tb, "icons") })} mappings`);
+  console.log(
+    `vendored ${vendor({ phosphor: ph && path.join(ph, "assets"), tabler: tb && path.join(tb, "icons") })} mappings`,
+  );
 }
