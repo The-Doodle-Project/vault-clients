@@ -8,6 +8,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { TDP_PREMIUM_FOR_ALL } from "@bitwarden/common/billing/tdp-premium";
 import { GovModeService } from "@bitwarden/common/platform/abstractions/gov-mode.service";
 
 interface EnterpriseOrgStatus {
@@ -36,6 +37,9 @@ export class FreeFamiliesPolicyService {
   );
 
   get showFreeFamilies$(): Observable<boolean> {
+    if (TDP_PREMIUM_FOR_ALL) {
+      return of(false); // TDPVault: no Families sponsorship
+    }
     return this.accountService.activeAccount$.pipe(
       getUserId,
       switchMap((userId) => this.govModeService.isGovMode$(userId)),
@@ -49,6 +53,10 @@ export class FreeFamiliesPolicyService {
    * @returns Observable<boolean> indicating whether to show the dropdown
    */
   showSponsoredFamiliesDropdown$(organization: Observable<Organization>): Observable<boolean> {
+    if (TDP_PREMIUM_FOR_ALL) {
+      return of(false); // TDPVault: no Families sponsorship
+    }
+
     const enterpriseOrganization$ = organization.pipe(
       map((org) => org.productTierType === ProductTierType.Enterprise),
     );

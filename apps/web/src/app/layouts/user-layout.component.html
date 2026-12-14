@@ -41,7 +41,7 @@
               [route]="vfo1SubscriptionRoute"
             ></bit-nav-item>
           }
-          @if (!singleOrgPolicyApplies()) {
+          @if (!singleOrgPolicyApplies() && !tdpPremiumForAll) {
             <bit-nav-item [text]="'addPlan' | i18n" route="settings/add-plan"></bit-nav-item>
           }
           <bit-nav-item [text]="'domainRules' | i18n" route="settings/domain-rules"></bit-nav-item>
