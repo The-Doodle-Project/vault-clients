@@ -4,16 +4,37 @@
 // 1. copies the house theme (scripts/tdp/brand/tdp-theme.css) and the self-hosted fonts with their licences,
 // 2. links the theme last in every HTML page,
 // 3. swaps the handful of upstream CSS values that the fleet brand check rejects (fonts, hex, gradient),
-// 4. keeps only the woff2 source of the icon font (bwi-font; the exception is recorded in presence/brand.json).
+// 4. drops the upstream icon font (bwi-font: files, @font-face, glyph rules) and adds the generated mask-image
+//    icon stylesheet (scripts/tdp/icons, Phosphor and Tabler, MIT) in its place.
+// The extension build has no theme yet: `--icons-only <dir>` applies step 4 alone.
 // Every replacement must match, or the build fails: a layer that silently stops applying is worse than none.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildCss, LICENSE_DIR } from "./icons/generate.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SANS =
   'Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
+/** Removes the upstream icon font from one CSS file: its @font-face, font-family and `.bwi-*:before` glyph rules. */
+export function stripBwiFont(css) {
+  const applied = [];
+  const drop = (name, re) => {
+    if (re.test(css)) {
+      css = css.replace(re, "");
+      applied.push(name);
+    }
+  };
+  drop("bwi-font-face-removed", /@font-face\s*\{[^}]*font-family:\s*["']?bwi-font["']?[^}]*\}/g);
+  drop("bwi-font-family-removed", /font-family:\s*["']?bwi-font["']?[^;}]*(?:;|(?=\}))/g);
+  drop(
+    "bwi-glyph-rules-removed",
+    /(?:\.bwi-[a-z0-9-]+::?before\s*,?\s*)+\{[^}]*\}/g,
+  );
+  return { css, applied };
+}
 
 /** Rewrites one upstream CSS file; returns the new text and the names of the rules that applied. */
 export function patchCss(css) {
@@ -35,20 +56,9 @@ export function patchCss(css) {
       )
       .join("\n"),
   );
-  // Icon font: woff2 only (every supported browser has it).
-  css = css.replace(
-    /(@font-face\s*\{\s*font-family:\s*"bwi-font";\s*)src:[^;]*?(url\([^)]*\.woff2\))\s*format\("woff2"\);/,
-    (m, head, url) => {
-      applied.push("bwi-woff2-only");
-      return `${head}src: ${url} format("woff2");`;
-    },
-  );
-  // The icon font rule needs a generic fallback (STANDARD 8.2); glyphs it lacks never matter for icons.
-  rule(
-    "bwi-stack",
-    /font-family:\s*"bwi-font"\s*!important;/g,
-    'font-family: "bwi-font", sans-serif !important;',
-  );
+  const bwi = stripBwiFont(css);
+  css = bwi.css;
+  applied.push(...bwi.applied);
   rule("font-sans", /--font-sans:[^;]*;/, `--font-sans: ${SANS};`);
   rule(
     "font-serif",
@@ -89,20 +99,64 @@ function walk(dir, out = []) {
   return out;
 }
 
+/** Deletes every upstream icon font file (any hash, any format) from a build directory. */
+function dropBwiFontFiles(dir) {
+  let n = 0;
+  for (const f of walk(dir)) {
+    if (/(^|[\\/])bwi-font[^\\/]*\.(woff2?|ttf|eot|svg)$/.test(f)) {
+      fs.rmSync(f);
+      n += 1;
+    }
+  }
+  return n;
+}
+
+/** Writes the content-hashed icon stylesheet and the icon licences into a build directory; returns the css name. */
+function writeIcons(dir) {
+  const css = buildCss();
+  const name = `tdp-icons.${crypto.createHash("sha256").update(css).digest("hex").slice(0, 10)}.css`;
+  fs.writeFileSync(path.join(dir, name), css);
+  fs.mkdirSync(path.join(dir, "licenses"), { recursive: true });
+  for (const f of fs.readdirSync(LICENSE_DIR)) {
+    fs.copyFileSync(path.join(LICENSE_DIR, f), path.join(dir, "licenses", f));
+  }
+  return name;
+}
+
+function linkIcons(dir, file, name) {
+  let h = fs.readFileSync(file, "utf8");
+  if (/tdp-icons\.[0-9a-f]+\.css/.test(h) || !h.includes("</head>")) return;
+  const href = path.relative(path.dirname(file), path.join(dir, name)).split(path.sep).join("/");
+  h = h.replace("</head>", `<link rel="stylesheet" href="${href}">\n</head>`);
+  fs.writeFileSync(file, h);
+}
+
+/** Icons only (the extension build): swap the icon font for the generated stylesheet. */
+export function iconsOnly(dir) {
+  const all = walk(dir);
+  let patched = 0;
+  const seen = new Set();
+  for (const f of all.filter((p) => p.endsWith(".css") && !/tdp-icons\.[0-9a-f]+\.css$/.test(p))) {
+    const { css, applied } = stripBwiFont(fs.readFileSync(f, "utf8"));
+    if (applied.length) {
+      fs.writeFileSync(f, css);
+      patched += 1;
+      applied.forEach((a) => seen.add(a));
+    }
+  }
+  if (!seen.has("bwi-font-face-removed"))
+    throw new Error(`icon layer did not apply: no bwi-font @font-face in any CSS under ${dir} (upstream changed?)`);
+  const removed = dropBwiFontFiles(dir);
+  const name = writeIcons(dir);
+  for (const f of walk(dir).filter((p) => p.endsWith(".html"))) linkIcons(dir, f, name);
+  console.log(`icon layer applied to ${patched} CSS file(s), ${removed} font file(s) removed, ${name}`);
+}
+
 export function main(dir) {
   if (!fs.existsSync(path.join(dir, "index.html"))) throw new Error(`${dir} has no index.html`);
   fs.mkdirSync(path.join(dir, "fonts"), { recursive: true });
   for (const f of fs.readdirSync(path.join(HERE, "brand", "fonts"))) {
     fs.copyFileSync(path.join(HERE, "brand", "fonts", f), path.join(dir, "fonts", f));
-  }
-  // The icon font is Bitwarden's (GPL-3.0, upstream bitwarden/clients); its licence sits beside it.
-  fs.writeFileSync(
-    path.join(dir, "fonts", "LICENSE-bwi-font.txt"),
-    "bwi-font is the icon font of the Bitwarden clients (https://github.com/bitwarden/clients), GPL-3.0-only.\nSee /about.html for the upstream credits.\n",
-  );
-  // Drop the icon font's legacy formats now that only the woff2 source is referenced.
-  for (const f of fs.readdirSync(path.join(dir, "fonts"))) {
-    if (/^bwi-font\..*\.(svg|ttf|woff)$/.test(f)) fs.rmSync(path.join(dir, "fonts", f));
   }
   // The server marks static files immutable for a week, so the theme gets a content-hashed name like
   // the upstream bundles: a changed palette is a new URL and can never be served stale from an edge cache.
@@ -110,10 +164,12 @@ export function main(dir) {
   const themeName = `tdp-theme.${crypto.createHash("sha256").update(themeSrc).digest("hex").slice(0, 10)}.css`;
   fs.writeFileSync(path.join(dir, themeName), themeSrc);
 
+  const removedFonts = dropBwiFontFiles(dir);
+  const iconsName = writeIcons(dir);
   const all = walk(dir);
   const seen = new Set();
   let cssFiles = 0;
-  for (const f of all.filter((p) => p.endsWith(".css") && !/tdp-theme\.[0-9a-f]+\.css$/.test(p))) {
+  for (const f of all.filter((p) => p.endsWith(".css") && !/tdp-(theme|icons)\.[0-9a-f]+\.css$/.test(p))) {
     const { css, applied } = patchCss(fs.readFileSync(f, "utf8"));
     fs.writeFileSync(f, css);
     applied.forEach((a) => seen.add(a));
@@ -129,14 +185,18 @@ export function main(dir) {
   for (const f of all.filter((p) => p.endsWith(".html"))) {
     let h = fs.readFileSync(f, "utf8");
     if (!/tdp-theme\.[0-9a-f]+\.css/.test(h) && h.includes("</head>")) {
-      h = h.replace("</head>", `<link rel="stylesheet" href="${themeName}">\n</head>`);
+      h = h.replace(
+        "</head>",
+        `<link rel="stylesheet" href="${iconsName}">\n<link rel="stylesheet" href="${themeName}">\n</head>`,
+      );
       fs.writeFileSync(f, h);
     }
   }
   const must = [
     "inter-font-face",
-    "bwi-woff2-only",
-    "bwi-stack",
+    "bwi-font-face-removed",
+    "bwi-font-family-removed",
+    "bwi-glyph-rules-removed",
     "font-sans",
     "ring-offset",
     "placeholder",
@@ -150,12 +210,13 @@ export function main(dir) {
     throw new Error(
       `brand layer did not apply: ${cssFiles === 0 ? "no CSS found" : `no match for ${missing.join(", ")}`} (upstream changed? update scripts/tdp/brand-postbuild.mjs)`,
     );
-  console.log(`brand layer applied to ${cssFiles} CSS file(s): ${[...seen].sort().join(", ")}`);
+  console.log(`brand layer applied to ${cssFiles} CSS file(s), ${removedFonts} icon font file(s) removed: ${[...seen].sort().join(", ")}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    main(process.argv[2] ?? "apps/web/build");
+    if (process.argv[2] === "--icons-only") iconsOnly(process.argv[3] ?? "apps/browser/build");
+    else main(process.argv[2] ?? "apps/web/build");
   } catch (e) {
     console.error(e.message);
     process.exit(1);

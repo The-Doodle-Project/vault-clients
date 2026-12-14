@@ -9,7 +9,9 @@ const UPSTREAM = `
 @font-face { font-family: Inter; src: url(fonts/inter.abc.woff2) format("woff2") tech(variations), url(fonts/inter.abc.woff2) format("woff2-variations"); font-weight: 100 900; }
 @font-face { font-family: "bwi-font"; src: url(fonts/bwi.svg) format("svg"), url(fonts/bwi.ttf) format("truetype"), url(fonts/bwi.woff) format("woff"), url(fonts/bwi.def.woff2) format("woff2"); }
 :root { --font-sans: Inter, Helvetica, sans-serif, "Apple Color Emoji"; --font-serif: Georgia, Cambria, serif; --font-mono: Menlo, monospace; }
-.bwi { font-family: "bwi-font" !important; }
+.bwi { font-family: "bwi-font" !important; display: inline-block; }
+.bwi-lock:before { content: "\\f135"; }
+.bwi-eye:before, .bwi-visibility:before { content: "\\f104"; }
 button { font-family: inherit; }
 * { --tw-ring-offset-color: #1f242e; box-shadow: 0 0 #0000; }
 input::placeholder { color: #9ca3af; }
@@ -20,12 +22,12 @@ html.theme_dark hr { border-color: #4c525f; }
 
 test("patchCss rewrites every value the brand check rejects", () => {
   const { css, applied } = patchCss(UPSTREAM);
-  assert.equal(applied.length, 13);
+  assert.equal(applied.length, 14);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
   assert.doesNotMatch(css, /gradient|tech\(variations\)|format\("(svg|truetype|woff)"\)/);
   assert.match(css, /font-family: Inter; font-weight: 400/);
-  assert.match(css, /"bwi-font", sans-serif !important/);
-  assert.match(css, /url\(fonts\/bwi\.def\.woff2\) format\("woff2"\);/);
+  assert.doesNotMatch(css, /bwi-font|\.bwi-[a-z]+:before|@font-face\s*\{\s*font-family:\s*"bwi/);
+  assert.match(css, /\.bwi \{\s*display: inline-block;/);
   assert.match(css, /clip-path: polygon/);
 });
 
@@ -50,8 +52,13 @@ test("main applies the layer to a build dir and fails loudly when upstream chang
     /tdp-theme\.[0-9a-f]{10}\.css/,
   );
   assert.ok(fs.existsSync(path.join(dir, "fonts", "OFL-Inter.txt")));
-  assert.ok(fs.existsSync(path.join(dir, "fonts", "LICENSE-bwi-font.txt")));
   assert.ok(!fs.existsSync(path.join(dir, "fonts", "bwi-font.x.ttf")));
+  assert.ok(fs.existsSync(path.join(dir, "licenses", "LICENSE-phosphor.txt")));
+  assert.ok(fs.existsSync(path.join(dir, "licenses", "LICENSE-tabler.txt")));
+  const iconCss = fs.readdirSync(dir).find((f) => /^tdp-icons\.[0-9a-f]{10}\.css$/.test(f));
+  assert.ok(iconCss);
+  assert.match(fs.readFileSync(path.join(dir, "index.html"), "utf8"), new RegExp(iconCss));
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, "styles.css"), "utf8"), /bwi-font/);
   const bad = fs.mkdtempSync(path.join(os.tmpdir(), "tdpbrand-"));
   fs.writeFileSync(path.join(bad, "index.html"), "<html><head></head></html>");
   fs.writeFileSync(path.join(bad, "styles.css"), "a{color:red}");
