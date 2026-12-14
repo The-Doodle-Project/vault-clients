@@ -22,12 +22,7 @@
   "exceptions": {
     "darkOnly": null,
     "drawnWordmark": null,
-    "fonts": [
-      {
-        "face": "bwi-font",
-        "card": "TDP-956"
-      }
-    ]
+    "fonts": []
   },
   "tagline": {
     "text": "A vault for everyone.",
