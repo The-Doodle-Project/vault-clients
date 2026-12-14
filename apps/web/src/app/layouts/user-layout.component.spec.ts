@@ -35,6 +35,9 @@ import { PamUserNavSlotComponent } from "../pam/user-nav-slot/pam-user-nav-slot.
 import { UserLayoutComponent } from "./user-layout.component";
 import { WebLayoutModule } from "./web-layout.module";
 
+// TDPVault: test upstream behavior; the switch is covered in billing-account-profile-state.service.spec.ts
+jest.mock("@bitwarden/common/billing/tdp-premium", () => ({ TDP_PREMIUM_FOR_ALL: false }));
+
 @Component({
   selector: "app-layout",
   template: "<ng-content></ng-content>",

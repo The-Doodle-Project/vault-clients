@@ -12,6 +12,9 @@ import { SubscriptionPreviewClient } from "@bitwarden/web-vault/app/billing/clie
 
 import { PremiumSubscriptionRoutingService } from "./premium-subscription-routing.service";
 
+// TDPVault: test upstream behavior; the switch is covered in billing-account-profile-state.service.spec.ts
+jest.mock("@bitwarden/common/billing/tdp-premium", () => ({ TDP_PREMIUM_FOR_ALL: false }));
+
 describe("PremiumSubscriptionRoutingService", () => {
   const previewClient = mock<SubscriptionPreviewClient>();
   const logService = mock<LogService>();

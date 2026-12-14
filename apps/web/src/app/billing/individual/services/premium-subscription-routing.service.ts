@@ -3,6 +3,7 @@ import { catchError, combineLatest, from, map, Observable, of, switchMap } from 
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { TDP_PREMIUM_FOR_ALL } from "@bitwarden/common/billing/tdp-premium";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UserId } from "@bitwarden/user-core";
@@ -19,6 +20,10 @@ export class PremiumSubscriptionRoutingService {
   ) {}
 
   getSubscriptionRoute$(): Observable<string | null> {
+    if (TDP_PREMIUM_FOR_ALL) {
+      return of(null); // TDPVault: no billing, so no Subscription nav item
+    }
+
     const hasPremiumFromAnyOrganization$ = this.ifAccountExistsCheck((userId) =>
       this.billingAccountProfileStateService.hasPremiumFromAnyOrganization$(userId),
     );
