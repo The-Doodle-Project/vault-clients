@@ -6,11 +6,17 @@ on:
     branches:
       - main
 
+# TDP-1066: each job runs on a trusted label for trusted runs (push, same-repo pull request) and on its
+# tdp-sandbox twin for fork and AGit pull requests. The twin reuses the steps through the YAML merge key.
 jobs:
-  guard:
+  guard: &guard
     name: License guard
     runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    if: >-
+      ${{ github.event.pull_request.user.login != 'dependabot[bot]'
+          && !(github.event_name == 'pull_request'
+               && (github.event.pull_request.head.repo.full_name != github.repository
+                   || github.event.pull_request.flow != 0)) }}
     steps:
       - name: Check out repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,15 +28,49 @@ jobs:
       - name: Check for Bitwarden License content
         run: scripts/tdp/check-license.sh
 
-  ci-ok:
+  guard-sandbox:
+    <<: *guard
+    name: License guard (sandbox)
+    runs-on: tdp-sandbox
+    if: >-
+      ${{ github.event.pull_request.user.login != 'dependabot[bot]'
+          && github.event_name == 'pull_request'
+          && (github.event.pull_request.head.repo.full_name != github.repository
+              || github.event.pull_request.flow != 0) }}
+
+  ci-ok: &ci-ok
     name: ci-ok
     runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
     needs: guard
-    if: ${{ always() && github.event.pull_request.user.login != 'dependabot[bot]' }}
+    if: >-
+      ${{ always() && github.event.pull_request.user.login != 'dependabot[bot]'
+          && !(github.event_name == 'pull_request'
+               && (github.event.pull_request.head.repo.full_name != github.repository
+                   || github.event.pull_request.flow != 0)) }}
     steps:
       - name: Require the guard job to pass
         env:
           GUARD_RESULT: ${{ needs.guard.result }}
+        run: |
+          if [ "$GUARD_RESULT" != "success" ]; then
+            echo "guard job result: $GUARD_RESULT"
+            exit 1
+          fi
+
+  ci-ok-sandbox:
+    <<: *ci-ok
+    name: ci-ok (sandbox)
+    runs-on: tdp-sandbox
+    needs: guard-sandbox
+    if: >-
+      ${{ always() && github.event.pull_request.user.login != 'dependabot[bot]'
+          && github.event_name == 'pull_request'
+          && (github.event.pull_request.head.repo.full_name != github.repository
+              || github.event.pull_request.flow != 0) }}
+    steps:
+      - name: Require the guard job to pass
+        env:
+          GUARD_RESULT: ${{ needs.guard-sandbox.result }}
         run: |
           if [ "$GUARD_RESULT" != "success" ]; then
             echo "guard job result: $GUARD_RESULT"
