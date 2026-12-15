@@ -6,36 +6,38 @@ on:
 
 jobs:
   package:
-    runs-on: ${{ vars.RUNNER_LIGHT || 'tdp-build-vault-clients' }}
-    timeout-minutes: 90
+    # One job per browser: the three builds in series took 92 minutes and hit the old 90-minute limit (run 57).
+    # TDP-1066: manual runs only, no pull_request trigger; trusted label, no sandbox twin (builds need the runner's docker-free node, no secrets).
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, edge, firefox]
+    runs-on: ${{ vars.RUNNER_PACKAGE || 'tdp-media-dm2' }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build, brand and zip each browser
-        # Each browser build overwrites apps/browser/build, so it is branded and zipped before the next one runs.
+      - name: Build, brand and zip ${{ matrix.browser }}
+        env:
+          B: ${{ matrix.browser }}
         run: |
           # The brand check below is advisory (it never fails the job) because the extension has no theme tokens yet.
           # It becomes a blocking gate (drop the `|| true`) when the extension is themed.
           set -eu
           npm ci
           mkdir -p out
-          for b in chrome edge firefox; do
-            (cd apps/browser && npm run "dist:$b")
-            node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
-            # Advisory: the extension has no theme tokens yet, so findings are reported, never fatal.
-            node scripts/check-brand.mjs --app apps/browser/build > "out/brand-report-$b.txt" 2>&1 || true
-            cat "out/brand-report-$b.txt"
-            if ls apps/browser/dist/*"$b"*.zip >/dev/null 2>&1; then
-              # dist:* already zipped the unbranded build; rezip the branded build dir instead
-              rm -f apps/browser/dist/*"$b"*.zip
-            fi
-            (cd apps/browser/build && zip -qr "../../../out/tdpvault-$b.zip" .)
-          done
+          (cd apps/browser && npm run "dist:$B")
+          node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
+          node scripts/check-brand.mjs --app apps/browser/build > "out/brand-report-$B.txt" 2>&1 || true
+          cat "out/brand-report-$B.txt"
+          # dist:* already zipped the unbranded build; zip the branded build dir instead
+          rm -f apps/browser/dist/*"$B"*.zip
+          (cd apps/browser/build && zip -qr "../../../out/tdpvault-$B.zip" .)
           ls -l out
       - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3
         with:
-          name: tdpvault-extension
+          name: tdpvault-extension-${{ matrix.browser }}
           path: |
             out/*.zip
             out/brand-report-*.txt
