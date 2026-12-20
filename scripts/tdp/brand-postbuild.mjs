@@ -147,6 +147,15 @@ export function iconsOnly(dir) {
     );
   const removed = dropBwiFontFiles(dir);
   const name = writeIcons(dir);
+  // The manifest names are locale keys (__MSG_extName__) that every locale file sets to TDPVault; write the literal so
+  // the brand check, and the stores, read the name directly.
+  const mf = path.join(dir, "manifest.json");
+  if (fs.existsSync(mf)) {
+    const m = JSON.parse(fs.readFileSync(mf, "utf8"));
+    m.name = "TDPVault";
+    m.short_name = "TDPVault";
+    fs.writeFileSync(mf, JSON.stringify(m, null, 2));
+  }
   // Only the extension's own pages need it: the popup and, when present, the options page.
   const pages = ["popup/index.html", "popup/options.html", "options/index.html"]
     .map((r) => path.join(dir, r))
