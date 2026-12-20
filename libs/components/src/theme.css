@@ -19,9 +19,9 @@
  * CSS variables
  */
 :root {
-  --font-sans:
-    Inter, "Helvetica Neue", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-    "Segoe UI Symbol", "Noto Color Emoji";
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  /* TDPVault (TDP-956): only the bundled Inter plus system faces; no emoji or symbol faces,
+     which check-brand 8.2 does not approve. */
+  --font-sans: Inter, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, "Times New Roman", Times, serif;
   --font-mono: Menlo, SFMono-Regular, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
