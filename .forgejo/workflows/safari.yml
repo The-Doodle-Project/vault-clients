@@ -1,0 +1,234 @@
+name: safari
+# TDPVault Safari web extension for the Mac App Store (TDP-956). Manual only, like extension.yml: never on push or pull request,
+# so there is no sandbox twin (TDP-1066). Runs on m1 (tdp-heavy, Xcode), never m4.
+#
+# 1. Builds the Chrome (MV3) extension, applies the TDPVault icon layer, and wraps it with Apple's
+#    safari-web-extension-converter into a Mac app (app.tdpvault) plus Safari extension (app.tdpvault.extension).
+# 2. Always: an unsigned build proves the wrapper compiles.
+# 3. Only with upload=true: signs a Mac App Store archive and uploads it to App Store Connect. The App Store Connect
+#    record "TDPVault" (macOS, app.tdpvault) must exist first (TDP-1336). Signing material comes from K3s, from OpenBao
+#    secret/apps/vault-apple-signing, as the Forgejo secrets named below; they stay in environment variables (no echo,
+#    no set -x) and the certificate lives in a temporary keychain that is deleted afterwards.
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Sign, archive and upload to App Store Connect (needs the Apple secrets and the app record)"
+        type: boolean
+        default: false
+      marketing_version:
+        description: "CFBundleShortVersionString for the build (empty keeps the extension manifest version)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari
+  cancel-in-progress: false
+
+env:
+  APPLE_TEAM_ID: KAS7RJ6D3Q
+  APP_ID: app.tdpvault
+  EXT_ID: app.tdpvault.extension
+
+jobs:
+  safari:
+    runs-on: ${{ vars.RUNNER_XCODE || 'tdp-heavy' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Build the Chrome extension and apply the icon layer
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          (cd apps/browser && npm run build:prod:chrome)
+          node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
+      - name: Wrap it as a Mac app and Safari extension
+        shell: bash
+        env:
+          MARKETING_VERSION_INPUT: ${{ inputs.marketing_version }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/safari"
+          rm -rf "$out"
+          xcrun safari-web-extension-converter apps/browser/build \
+            --project-location "$out" --app-name TDPVault --bundle-identifier "$APP_ID" \
+            --macos-only --no-open --no-prompt --copy-resources
+          proj="$out/TDPVault/TDPVault.xcodeproj"
+          # The converter names the app "app.TDPVault" and the extension "app.tdpvault.Extension" and writes its project file as
+          # project.xcproj (JSON) on current Xcode, project.pbxproj on older ones. Set the ids K3s registered with Apple.
+          f="$proj/project.xcproj"; [ -f "$f" ] || f="$proj/project.pbxproj"
+          sed -i '' -e "s/\"app\.TDPVault\"/\"$APP_ID\"/g" -e "s/\"app\.tdpvault\.Extension\"/\"$EXT_ID\"/g" \
+                    -e "s/= app\.TDPVault;/= $APP_ID;/g" -e "s/= app\.tdpvault\.Extension;/= $EXT_ID;/g" "$f"
+          grep -aqF "$APP_ID" "$f" && grep -aqF "$EXT_ID" "$f" || { echo "::error::could not set the bundle ids"; exit 1; }
+          echo "PROJ=$proj" >> "$GITHUB_ENV"
+      - name: Build unsigned (proves the wrapper compiles)
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild build -project "$PROJ" -scheme TDPVault -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+      - name: Check the signing secrets are set (names only, never values)
+        if: ${{ inputs.upload == true || inputs.upload == 'true' }}
+        env:
+          APPLE_DIST_CERT_P12_BASE64: ${{ secrets.APPLE_DIST_CERT_P12_BASE64 }}
+          APPLE_DIST_CERT_P12_PASSWORD: ${{ secrets.APPLE_DIST_CERT_P12_PASSWORD }}
+          APPLE_MAC_INSTALLER_P12_BASE64: ${{ secrets.APPLE_MAC_INSTALLER_P12_BASE64 }}
+          APPLE_MAC_INSTALLER_P12_PASSWORD: ${{ secrets.APPLE_MAC_INSTALLER_P12_PASSWORD }}
+          APPLE_PROFILE_MAC_BASE64: ${{ secrets.APPLE_PROFILE_MAC_BASE64 }}
+          APPLE_PROFILE_EXTENSION_BASE64: ${{ secrets.APPLE_PROFILE_EXTENSION_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        shell: bash
+        run: |
+          set +x
+          missing=0
+          for n in APPLE_DIST_CERT_P12_BASE64 APPLE_DIST_CERT_P12_PASSWORD APPLE_MAC_INSTALLER_P12_BASE64 APPLE_MAC_INSTALLER_P12_PASSWORD \
+                   APPLE_PROFILE_MAC_BASE64 APPLE_PROFILE_EXTENSION_BASE64 ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!n}" ]; then echo "::error::secret $n is not set (K3s writes it from OpenBao secret/apps/vault-apple-signing)"; missing=1; fi
+          done
+          exit $missing
+      - name: Import the certificates into a temporary keychain and install the profiles
+        if: ${{ inputs.upload == true || inputs.upload == 'true' }}
+        env:
+          APPLE_DIST_CERT_P12_BASE64: ${{ secrets.APPLE_DIST_CERT_P12_BASE64 }}
+          APPLE_DIST_CERT_P12_PASSWORD: ${{ secrets.APPLE_DIST_CERT_P12_PASSWORD }}
+          APPLE_MAC_INSTALLER_P12_BASE64: ${{ secrets.APPLE_MAC_INSTALLER_P12_BASE64 }}
+          APPLE_MAC_INSTALLER_P12_PASSWORD: ${{ secrets.APPLE_MAC_INSTALLER_P12_PASSWORD }}
+          APPLE_PROFILE_MAC_BASE64: ${{ secrets.APPLE_PROFILE_MAC_BASE64 }}
+          APPLE_PROFILE_EXTENSION_BASE64: ${{ secrets.APPLE_PROFILE_EXTENSION_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          KC="$RUNNER_TEMP/tdpvault-release.keychain-db"
+          KCPASS="$(uuidgen)"
+          security list-keychains -d user | tr -d '"' | sed 's/^ *//' > "$RUNNER_TEMP/keychains.orig"
+          echo "KC_PATH=$KC" >> "$GITHUB_ENV"
+          security create-keychain -p "$KCPASS" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KCPASS" "$KC"
+          printf '%s' "$APPLE_DIST_CERT_P12_BASE64" | base64 -D > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$KC" -P "$APPLE_DIST_CERT_P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security > /dev/null
+          rm -f "$RUNNER_TEMP/dist.p12"
+          printf '%s' "$APPLE_MAC_INSTALLER_P12_BASE64" | base64 -D > "$RUNNER_TEMP/macinstaller.p12"
+          security import "$RUNNER_TEMP/macinstaller.p12" -k "$KC" -P "$APPLE_MAC_INSTALLER_P12_PASSWORD" -T /usr/bin/productbuild -T /usr/bin/productsign -T /usr/bin/security > /dev/null
+          rm -f "$RUNNER_TEMP/macinstaller.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" > /dev/null
+          orig=()
+          while IFS= read -r l; do [ -n "$l" ] && orig+=("$l"); done < "$RUNNER_TEMP/keychains.orig"
+          security list-keychains -d user -s "$KC" ${orig[@]+"${orig[@]}"}
+
+          PP="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PP"
+          : > "$RUNNER_TEMP/installed-profiles.txt"
+          install_profile() { # <label> <base64 value> <bundle id> <env var to export the UUID as>
+            local f="$RUNNER_TEMP/$1.provisionprofile" plist="$RUNNER_TEMP/$1.plist"
+            printf '%s' "$2" | base64 -D > "$f"
+            security cms -D -i "$f" > "$plist"
+            local uuid appid
+            uuid="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$plist")"
+            appid="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.application-identifier' "$plist")"
+            [ "$(/usr/libexec/PlistBuddy -c 'Print :Platform:0' "$plist")" = OSX ] || { echo "::error::profile $1 is not a Mac profile"; exit 1; }
+            [ "$appid" = "$APPLE_TEAM_ID.$3" ] || { echo "::error::profile $1 is for a different app id than $APPLE_TEAM_ID.$3"; exit 1; }
+            if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$plist" > /dev/null 2>&1; then
+              echo "::error::profile $1 is a development or ad hoc profile, not App Store"; exit 1
+            fi
+            echo "profile $1: $(/usr/libexec/PlistBuddy -c 'Print :Name' "$plist") ($uuid)"
+            cp "$f" "$PP/$uuid.provisionprofile"
+            echo "$uuid" >> "$RUNNER_TEMP/installed-profiles.txt"
+            echo "$4=$uuid" >> "$GITHUB_ENV"
+            rm -f "$f" "$plist"
+          }
+          install_profile app "$APPLE_PROFILE_MAC_BASE64" "$APP_ID" PROFILE_APP
+          install_profile extension "$APPLE_PROFILE_EXTENSION_BASE64" "$EXT_ID" PROFILE_EXTENSION
+          security find-identity -p codesigning "$KC" | grep -q "Apple Distribution" || { echo "::error::no Apple Distribution identity in the certificate"; exit 1; }
+          security find-identity "$KC" | grep -Eq "Mac Installer Distribution|3rd Party Mac Developer Installer" || { echo "::error::no Mac installer identity"; exit 1; }
+      - name: Archive the Mac App Store build (manual signing)
+        if: ${{ inputs.upload == true || inputs.upload == 'true' }}
+        env:
+          MARKETING_VERSION_INPUT: ${{ inputs.marketing_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          version_args=()
+          if [ -n "$MARKETING_VERSION_INPUT" ]; then version_args=("MARKETING_VERSION=$MARKETING_VERSION_INPUT"); fi
+          # Each target needs its own profile, and a command-line setting would apply to both. Add one
+          # PROVISIONING_PROFILE_SPECIFIER line after each target's bundle id in the project file (profile UUIDs, not secrets).
+          f="$PROJ/project.xcproj"; [ -f "$f" ] || f="$PROJ/project.pbxproj"
+          export APP_ID EXT_ID PROFILE_APP PROFILE_EXTENSION
+          perl -pi -e 's/^(\s*)("PRODUCT_BUNDLE_IDENTIFIER": "\Q$ENV{APP_ID}\E",)\s*$/$1$2\n$1"PROVISIONING_PROFILE_SPECIFIER": "$ENV{PROFILE_APP}",\n/; s/^(\s*)("PRODUCT_BUNDLE_IDENTIFIER": "\Q$ENV{EXT_ID}\E",)\s*$/$1$2\n$1"PROVISIONING_PROFILE_SPECIFIER": "$ENV{PROFILE_EXTENSION}",\n/' "$f"
+          [ "$(grep -ac PROVISIONING_PROFILE_SPECIFIER "$f")" = 2 ] || { echo "::error::could not set the per-target profiles"; exit 1; }
+          xcodebuild archive -project "$PROJ" -scheme TDPVault -configuration Release \
+            -destination 'generic/platform=macOS' -archivePath "$RUNNER_TEMP/TDPVault.xcarchive" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OTHER_CODE_SIGN_FLAGS="--keychain $KC_PATH" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" ${version_args[@]+"${version_args[@]}"}
+      - name: Export the Mac installer package and upload it to App Store Connect
+        if: ${{ inputs.upload == true || inputs.upload == 'true' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          mkdir -p "$RUNNER_TEMP/asc"
+          chmod 700 "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          installer="3rd Party Mac Developer Installer"
+          if security find-identity "$KC_PATH" | grep -q "Mac Installer Distribution"; then installer="Mac Installer Distribution"; fi
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>installerSigningCertificate</key><string>${installer}</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${APP_ID}</key><string>${PROFILE_APP}</string>
+              <key>${EXT_ID}</key><string>${PROFILE_EXTENSION}</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/TDPVault.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Uploaded build ${{ github.run_number }}; it shows in App Store Connect (TestFlight) once processing finishes."
+      - name: Remove the temporary keychain, profiles and key file
+        if: always()
+        shell: bash
+        run: |
+          set +x
+          if [ -n "${KC_PATH:-}" ] && [ -f "$RUNNER_TEMP/keychains.orig" ]; then
+            orig=()
+            while IFS= read -r l; do [ -n "$l" ] && orig+=("$l"); done < "$RUNNER_TEMP/keychains.orig"
+            security list-keychains -d user -s ${orig[@]+"${orig[@]}"} || true
+            security delete-keychain "$KC_PATH" || true
+          fi
+          if [ -f "$RUNNER_TEMP/installed-profiles.txt" ]; then
+            while IFS= read -r u; do [ -n "$u" ] && rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$u.provisionprofile"; done < "$RUNNER_TEMP/installed-profiles.txt"
+          fi
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/macinstaller.p12" "$RUNNER_TEMP"/*.provisionprofile \
+                 "$RUNNER_TEMP/ExportOptions.plist" "$RUNNER_TEMP/TDPVault.xcarchive" "$RUNNER_TEMP/export" \
+                 "$RUNNER_TEMP/keychains.orig" "$RUNNER_TEMP/installed-profiles.txt" "$RUNNER_TEMP/safari"
