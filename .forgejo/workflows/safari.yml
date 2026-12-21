@@ -195,7 +195,7 @@ jobs:
           <plist version="1.0">
           <dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
             <key>signingStyle</key><string>manual</string>
             <key>signingCertificate</key><string>Apple Distribution</string>
@@ -214,6 +214,12 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          pkg=$(ls "$RUNNER_TEMP"/export/*.pkg | head -1)
+          echo "uploading $(basename "$pkg") with altool (TDP-1336: xcodebuild's own upload hung with no log)"
+          # altool finds the key in API_PRIVATE_KEYS_DIR as AuthKey_<id>.p8. A hang is cut off after 20 minutes
+          # and the full --verbose output is kept in the job log, so the stalled step is visible.
+          API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/asc" perl -e 'alarm 1200; exec @ARGV' \
+            xcrun altool --upload-app -f "$pkg" -t macos --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose 2>&1
           echo "Uploaded build ${{ github.run_number }}; it shows in App Store Connect (TestFlight) once processing finishes."
       - name: Remove the temporary keychain, profiles and key file
         if: always()
