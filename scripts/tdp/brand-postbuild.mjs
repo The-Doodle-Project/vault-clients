@@ -161,6 +161,31 @@ export function iconsOnly(dir) {
     .map((r) => path.join(dir, r))
     .filter((f) => fs.existsSync(f));
   for (const f of pages) linkIcons(dir, f, name);
+  // House theme (tokens, light and dark), self-hosted fonts with their licences, and the same CSS value swaps
+  // as the web build, so check-brand --app sees one palette. Linked last in every extension page.
+  const popup = path.join(dir, "popup");
+  fs.mkdirSync(path.join(popup, "fonts"), { recursive: true });
+  for (const f of fs.readdirSync(path.join(HERE, "brand", "fonts")))
+    fs.copyFileSync(path.join(HERE, "brand", "fonts", f), path.join(popup, "fonts", f));
+  const themeSrc = fs.readFileSync(path.join(HERE, "brand", "tdp-theme.css"));
+  const themeName = `tdp-theme.${crypto.createHash("sha256").update(themeSrc).digest("hex").slice(0, 10)}.css`;
+  fs.writeFileSync(path.join(popup, themeName), themeSrc);
+  const swaps = new Set();
+  for (const f of walk(dir).filter(
+    (p) => p.endsWith(".css") && !/tdp-(theme|icons)\.[0-9a-f]+\.css$/.test(p),
+  )) {
+    const { css, applied } = patchCss(fs.readFileSync(f, "utf8"));
+    fs.writeFileSync(f, css);
+    applied.forEach((a) => swaps.add(a));
+  }
+  for (const f of walk(dir).filter((p) => p.endsWith(".html"))) {
+    let h = fs.readFileSync(f, "utf8");
+    const rel = path.relative(path.dirname(f), path.join(popup, themeName));
+    if (!/tdp-theme\.[0-9a-f]+\.css/.test(h) && h.includes("</head>")) {
+      fs.writeFileSync(f, h.replace("</head>", `<link rel="stylesheet" href="${rel}">\n</head>`));
+    }
+  }
+  console.log(`extension theme ${themeName}; css swaps: ${[...swaps].sort().join(", ") || "none"}`);
   console.log(
     `icon layer applied to ${patched} CSS file(s), ${removed} font file(s) removed, ${name}`,
   );
