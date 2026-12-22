@@ -148,6 +148,16 @@ export function shortenDescriptions(dir) {
   return changed;
 }
 
+/** Drops the unapproved inlined faces (Open Sans, Source Code Pro) and points Inter at popup/fonts from any folder. */
+export function fixExtensionFonts(css, fontsRel) {
+  return css
+    .replace(
+      /@font-face\s*\{[^}]*font-family:\s*["']?(?:Open Sans|Source Code Pro)["']?[^}]*\}/g,
+      "",
+    )
+    .replace(/url\(fonts\/inter-latin-/g, `url(${fontsRel || "."}/inter-latin-`);
+}
+
 /** Icons only (the extension build): swap the icon font for the generated stylesheet. */
 export function iconsOnly(dir) {
   const all = walk(dir);
@@ -196,11 +206,17 @@ export function iconsOnly(dir) {
     (p) => p.endsWith(".css") && !/tdp-(theme|icons)\.[0-9a-f]+\.css$/.test(p),
   )) {
     const { css, applied } = patchCss(fs.readFileSync(f, "utf8"));
-    fs.writeFileSync(f, css);
+    fs.writeFileSync(
+      f,
+      fixExtensionFonts(css, path.relative(path.dirname(f), path.join(popup, "fonts"))),
+    );
     applied.forEach((a) => swaps.add(a));
   }
   for (const f of walk(dir).filter((p) => p.endsWith(".html"))) {
-    let h = fs.readFileSync(f, "utf8");
+    let h = fs.readFileSync(f, "utf8").replace(/<title>\s*<\/title>/, "<title>TDPVault</title>");
+    if (path.basename(f) === "background.html" && !h.includes("<title>"))
+      h = h.replace("</head>", "<title>TDPVault</title>\n</head>");
+    fs.writeFileSync(f, h);
     const rel = path.relative(path.dirname(f), path.join(popup, themeName));
     if (!/tdp-theme\.[0-9a-f]+\.css/.test(h) && h.includes("</head>")) {
       fs.writeFileSync(f, h.replace("</head>", `<link rel="stylesheet" href="${rel}">\n</head>`));

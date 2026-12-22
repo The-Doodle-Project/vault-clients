@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { patchCss, patchSvg, main, shortenDescriptions } from "./brand-postbuild.mjs";
+import {
+  patchCss,
+  patchSvg,
+  main,
+  shortenDescriptions,
+  fixExtensionFonts,
+} from "./brand-postbuild.mjs";
 
 const UPSTREAM = `
 @font-face { font-family: Inter; src: url(fonts/inter.abc.woff2) format("woff2") tech(variations), url(fonts/inter.abc.woff2) format("woff2-variations"); font-weight: 100 900; }
@@ -82,4 +88,13 @@ test("shortens only the locales whose description Apple would reject", () => {
   assert.equal(shortenDescriptions(dir), 1);
   assert.ok([...read("en")].length <= 112);
   assert.equal(read("de"), "y".repeat(112));
+});
+
+test("extension CSS loses the unapproved faces and reaches Inter from its own folder", () => {
+  const css =
+    '@font-face { font-family: "Open Sans"; src: url(data:font/woff2;base64,AAAA); }\n' +
+    '@font-face { font-family: Inter; src: url(fonts/inter-latin-400-normal.woff2) format("woff2"); }';
+  const out = fixExtensionFonts(css, "../popup/fonts");
+  assert.ok(!out.includes("Open Sans"));
+  assert.match(out, /url\(\.\.\/popup\/fonts\/inter-latin-400-normal\.woff2\)/);
 });
