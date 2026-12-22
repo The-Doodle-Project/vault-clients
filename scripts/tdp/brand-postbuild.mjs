@@ -128,6 +128,26 @@ function linkIcons(dir, file, name) {
   fs.writeFileSync(file, h);
 }
 
+/** Apple rejects an extension description over 112 characters in any locale (90862); Chrome allows 132. */
+export function shortenDescriptions(dir) {
+  const root = path.join(dir, "_locales");
+  if (!fs.existsSync(root)) return 0;
+  const short =
+    "A free, private password manager for your passwords, passkeys and sensitive data on all your devices.";
+  let changed = 0;
+  for (const locale of fs.readdirSync(root)) {
+    const f = path.join(root, locale, "messages.json");
+    if (!fs.existsSync(f)) continue;
+    const m = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (m.extDesc && [...m.extDesc.message].length > 112) {
+      m.extDesc.message = short;
+      fs.writeFileSync(f, JSON.stringify(m, null, 2));
+      changed += 1;
+    }
+  }
+  return changed;
+}
+
 /** Icons only (the extension build): swap the icon font for the generated stylesheet. */
 export function iconsOnly(dir) {
   const all = walk(dir);
@@ -156,6 +176,7 @@ export function iconsOnly(dir) {
     m.short_name = "TDPVault";
     fs.writeFileSync(mf, JSON.stringify(m, null, 2));
   }
+  shortenDescriptions(dir);
   // Only the extension's own pages need it: the popup and, when present, the options page.
   const pages = ["popup/index.html", "popup/options.html", "options/index.html"]
     .map((r) => path.join(dir, r))

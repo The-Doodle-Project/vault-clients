@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { patchCss, patchSvg, main } from "./brand-postbuild.mjs";
+import { patchCss, patchSvg, main, shortenDescriptions } from "./brand-postbuild.mjs";
 
 const UPSTREAM = `
 @font-face { font-family: Inter; src: url(fonts/inter.abc.woff2) format("woff2") tech(variations), url(fonts/inter.abc.woff2) format("woff2-variations"); font-weight: 100 900; }
@@ -63,4 +63,23 @@ test("main applies the layer to a build dir and fails loudly when upstream chang
   fs.writeFileSync(path.join(bad, "index.html"), "<html><head></head></html>");
   fs.writeFileSync(path.join(bad, "styles.css"), "a{color:red}");
   assert.throws(() => main(bad), /did not apply/);
+});
+
+test("shortens only the locales whose description Apple would reject", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "desc-"));
+  const write = (l, message) => {
+    fs.mkdirSync(path.join(dir, "_locales", l), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "_locales", l, "messages.json"),
+      JSON.stringify({ extDesc: { message } }),
+    );
+  };
+  const read = (l) =>
+    JSON.parse(fs.readFileSync(path.join(dir, "_locales", l, "messages.json"), "utf8")).extDesc
+      .message;
+  write("en", "x".repeat(113));
+  write("de", "y".repeat(112));
+  assert.equal(shortenDescriptions(dir), 1);
+  assert.ok([...read("en")].length <= 112);
+  assert.equal(read("de"), "y".repeat(112));
 });
