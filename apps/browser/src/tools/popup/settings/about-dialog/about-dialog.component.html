@@ -7,7 +7,7 @@
     <p>{{ "basedOnBitwarden" | i18n }}</p>
     <p>&copy; Bitwarden Inc. 2015-{{ year }}</p>
     <p>
-      <a bitLink href="/licenses/LICENSE_GPL.txt" target="_blank">GPL-3.0</a> &middot;
+      <button type="button" bitLink (click)="openLicense()">GPL-3.0</button> &middot;
       <a
         bitLink
         href="https://github.com/doodlemania2/vault-clients"

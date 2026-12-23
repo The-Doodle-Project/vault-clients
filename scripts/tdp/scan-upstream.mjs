@@ -113,9 +113,9 @@ export function scanText(rel, text) {
     }
   } else if (/\.m?js$/.test(rel)) {
     for (const m of text.matchAll(JS_NAME)) {
-      // Comments survive in the content scripts; a line that starts as one is never shown.
+      // Comments survive in the content scripts. Code after a closing banner comment still counts.
       const line = text.slice(text.lastIndexOf("\n", m.index) + 1, m.index).trimStart();
-      if (/^(?:\*|\/\*|\/\/)/.test(line)) {
+      if (/^(?:\*|\/\*|\/\/)/.test(line) && !line.includes("*/")) {
         continue;
       }
       // «» marks the word that was found, so an allowed string next to it cannot excuse it.

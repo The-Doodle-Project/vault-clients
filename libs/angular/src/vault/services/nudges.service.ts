@@ -162,8 +162,8 @@ export class NudgesService {
   hasActiveBadges$(userId: UserId): Observable<boolean> {
     // Add more nudge types here if they have the settings badge feature
     const nudgeTypes = [
+      // TDPVault: no DownloadBitwarden. Its page is not linked, so the dot could never be cleared.
       NudgeType.EmptyVaultNudge,
-      NudgeType.DownloadBitwarden,
       NudgeType.AutofillNudge,
       NudgeType.AutoConfirmNudge,
     ];

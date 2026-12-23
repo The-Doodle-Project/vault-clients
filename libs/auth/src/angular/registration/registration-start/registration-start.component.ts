@@ -40,7 +40,8 @@ export enum RegistrationStartState {
 }
 
 const DEFAULT_MARKETING_EMAILS_PREF_BY_REGION: Record<Region, boolean> = {
-  [Region.US]: true,
+  // TDPVault sends no marketing email and shows no opt-in, so never record a yes
+  [Region.US]: false,
   [Region.EU]: false,
   [Region.Gov]: false,
   [Region.SelfHosted]: false,

@@ -17,6 +17,8 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 
+import { BrowserApi } from "../../../../platform/browser/browser-api";
+
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -48,6 +50,10 @@ export class AboutDialogComponent {
     private sdkService: SdkService,
   ) {
     this.version$ = defer(() => this.platformUtilsService.getApplicationVersion());
+  }
+
+  protected openLicense() {
+    void BrowserApi.createNewTab(BrowserApi.getRuntimeURL("licenses/LICENSE_GPL.txt"));
   }
 
   protected copyVersion() {
