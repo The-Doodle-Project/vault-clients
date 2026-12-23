@@ -180,8 +180,12 @@ export function patchLinks(js) {
       to("https://tdpvault.app/privacy/"),
     )
     .replace(
+      new RegExp(`https://(?:www\\.)?bitwarden\\.com/terms${end}`, "g"),
+      to("https://tdpvault.app/terms/"),
+    )
+    .replace(
       new RegExp(
-        `https://(?:www\\.)?bitwarden\\.com/(?:help|contact|blog|resources|learning|download|browser-start|products(?!/authenticator)|pricing|terms|email-preferences)${end}`,
+        `https://(?:www\\.)?bitwarden\\.com/(?:help|contact|blog|resources|learning|download|browser-start|products(?!/authenticator)|pricing|email-preferences)${end}`,
         "g",
       ),
       to(HELP),

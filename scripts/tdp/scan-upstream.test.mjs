@@ -101,6 +101,10 @@ test("upstream links are redirected, their authenticator app is not", () => {
   assert.deepEqual(kinds("a.js", js), []);
   const auth = '"https://bitwarden.com/products/authenticator/"';
   assert.equal(patchLinks(auth).js, auth);
+  assert.equal(
+    patchLinks('"https://bitwarden.com/terms/#x";"https://bitwarden.com/privacy/"').js,
+    '"https://tdpvault.app/terms/";"https://tdpvault.app/privacy/"',
+  );
 });
 
 test("ignores code identifiers", () => {
