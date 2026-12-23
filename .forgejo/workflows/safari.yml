@@ -34,9 +34,11 @@ env:
   EXT_ID: app.tdpvault.extension
 
 jobs:
-  safari:
-    runs-on: ${{ vars.RUNNER_XCODE || 'tdp-heavy' }}
-    timeout-minutes: 90
+  # Two jobs on two machines, so third-party npm code never runs where the Apple signing secrets are:
+  # "build" runs npm on Linux and sees no secrets; "safari" signs on m1 and never runs npm.
+  build:
+    runs-on: ${{ vars.RUNNER_PACKAGE || 'tdp-media-dm2' }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +53,37 @@ jobs:
           npm ci
           (cd apps/browser && npm run build:prod:chrome)
           node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
+          tar -czf extension.tar.gz -C apps/browser/build .
+      - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3
+        with:
+          name: safari-extension-build
+          path: extension.tar.gz
+
+  safari:
+    needs: build
+    runs-on: ${{ vars.RUNNER_XCODE || 'tdp-heavy' }}
+    timeout-minutes: 90
+    steps:
+      - name: Refuse to sign anything but main
+        if: ${{ (inputs.upload == true || inputs.upload == 'true') && github.ref != 'refs/heads/main' }}
+        shell: bash
+        run: |
+          echo "::error::upload=true is only allowed from main"
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2 (v3 protocol: the Forgejo artifact server)
+        with:
+          name: safari-extension-build
+      - name: Unpack the built extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf apps/browser/build
+          mkdir -p apps/browser/build
+          tar -xzf extension.tar.gz -C apps/browser/build
+          [ -f apps/browser/build/manifest.json ] || { echo "::error::no manifest.json in the built extension"; exit 1; }
       - name: Wrap it as a Mac app and Safari extension
         shell: bash
         env:
@@ -77,6 +110,15 @@ jobs:
             found=1
           done < <(find "$out" -name Info.plist -not -path '*Extension*')
           [ "$found" = 1 ] || { echo "::error::no app Info.plist in the converted project"; exit 1; }
+          # The converter generates Apple's sample native handler, which only logs and echoes each message, so copy,
+          # clipboard clearing and downloads would do nothing. Install the client's own handler over it.
+          handler="$(find "$out" -name SafariWebExtensionHandler.swift)"
+          [ -f "$handler" ] || { echo "::error::no native handler in the converted project"; exit 1; }
+          cp apps/browser/src/safari/safari/SafariWebExtensionHandler.swift "$handler"
+          # The handler saves downloads and exports through a save panel, so the sandboxed extension needs write access
+          # to the file the user picks; the converter grants read only.
+          perl -0pi -e 's/("name": "TDPVault Extension".*?"ENABLE_USER_SELECTED_FILES": )"readonly"/$1"readwrite"/s' "$f"
+          grep -aqF '"ENABLE_USER_SELECTED_FILES": "readwrite"' "$f" || { echo "::error::could not give the extension write access to chosen files"; exit 1; }
           echo "PROJ=$proj" >> "$GITHUB_ENV"
       - name: Build unsigned (proves the wrapper compiles)
         shell: bash
