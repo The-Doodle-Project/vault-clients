@@ -1,8 +1,8 @@
 {
   "urls": {
-    "icons": "https://pw.thedoodleproject.com/icons",
-    "notifications": "https://pw.thedoodleproject.com/notifications",
-    "scim": "https://pw.thedoodleproject.com/scim"
+    "icons": "https://app.tdpvault.app/icons",
+    "notifications": "https://app.tdpvault.app/notifications",
+    "scim": "https://app.tdpvault.app/scim"
   },
   "stripeKey": "pk_live_bpN0P37nMxrMQkcaHXtAybJk",
   "braintreeKey": "production_qfbsv8kc_njj2zjtyngtjmbjd",
@@ -11,10 +11,10 @@
     "buttonAction": "https://www.paypal.com/cgi-bin/webscr"
   },
   "dev": {
-    "proxyApi": "https://pw.thedoodleproject.com/api",
-    "proxyIdentity": "https://pw.thedoodleproject.com/identity",
-    "proxyEvents": "https://pw.thedoodleproject.com/events",
-    "proxyNotifications": "https://pw.thedoodleproject.com/notifications"
+    "proxyApi": "https://app.tdpvault.app/api",
+    "proxyIdentity": "https://app.tdpvault.app/identity",
+    "proxyEvents": "https://app.tdpvault.app/events",
+    "proxyNotifications": "https://app.tdpvault.app/notifications"
   },
   "flags": {}
 }

@@ -154,9 +154,7 @@ export class AppComponent implements OnDestroy, OnInit {
               type: "info",
             });
             if (emailVerificationConfirmed) {
-              this.platformUtilsService.launchUri(
-                "https://pw.thedoodleproject.com/help",
-              );
+              this.platformUtilsService.launchUri("https://tdpvault.app/how-it-works/");
             }
             break;
           }

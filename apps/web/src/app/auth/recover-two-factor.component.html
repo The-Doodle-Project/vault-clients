@@ -1,13 +1,9 @@
 <form [formGroup]="formGroup" [bitSubmit]="submit">
   <p bitTypography="body1">
     {{ recoveryCodeMessage }}
-    <a
-      bitLink
-      href="https://pw.thedoodleproject.com/help"
-      target="_blank"
-      rel="noreferrer"
-      >{{ "learnMore" | i18n }}</a
-    >
+    <a bitLink href="https://tdpvault.app/how-it-works/" target="_blank" rel="noreferrer">{{
+      "learnMore" | i18n
+    }}</a>
   </p>
   <bit-form-field>
     <bit-label>{{ "emailAddress" | i18n }}</bit-label>

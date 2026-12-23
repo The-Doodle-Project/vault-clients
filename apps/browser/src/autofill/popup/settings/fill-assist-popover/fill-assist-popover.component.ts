@@ -15,6 +15,6 @@ export class FillAssistPopoverComponent {
 
   openLearnMore(e: Event) {
     e.preventDefault();
-    this.platformUtilService.launchUri("https://pw.thedoodleproject.com/help");
+    this.platformUtilService.launchUri("https://tdpvault.app/how-it-works/");
   }
 }

@@ -9,7 +9,7 @@ Keep file license headers.
 
 ## Server
 
-One server: https://pw.thedoodleproject.com (help placeholder: https://pw.thedoodleproject.com/help).
+One server: https://app.tdpvault.app (help placeholder: https://tdpvault.app/how-it-works/).
 
 ## Build
 
@@ -26,7 +26,7 @@ Do not use `build:bit*` or `dist:bit*` (they pull in `bitwarden_license`).
 ## What a later wave must do
 
 - Point `config/*.json` (API, identity, icons, events, notifications, scim) and the CSP in
-  `webpack.base.js` at pw.thedoodleproject.com; drop the cloud/EU/QA configs.
+  `webpack.base.js` at app.tdpvault.app; drop the cloud/EU/QA configs.
 - Replace remaining `bitwarden.com` / `.net` / `.eu` links (contact, pricing, products, download,
   blog) and `src/connectors/common.ts` host logic.
 - Hide paid-plan, billing, subscription, Families/Teams/Enterprise and Secrets Manager screens.

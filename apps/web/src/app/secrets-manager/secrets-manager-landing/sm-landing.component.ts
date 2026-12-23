@@ -21,7 +21,7 @@ import { SharedModule } from "../../shared/shared.module";
 })
 export class SMLandingComponent implements OnInit {
   tryItNowUrl: string;
-  learnMoreUrl: string = "https://pw.thedoodleproject.com/help";
+  learnMoreUrl: string = "https://tdpvault.app/how-it-works/";
   imageSrc: string = "../images/sm.webp";
   showSecretsManagerInformation: boolean = true;
   showGiveMembersAccessInstructions: boolean = false;
@@ -80,8 +80,7 @@ export class SMLandingComponent implements OnInit {
   private showHowToEnableSMForMembers(orgId: string) {
     this.showGiveMembersAccessInstructions = true;
     this.showSecretsManagerInformation = false;
-    this.learnMoreUrl =
-      "https://pw.thedoodleproject.com/help";
+    this.learnMoreUrl = "https://tdpvault.app/how-it-works/";
     this.imageSrc = "../images/sm-give-access.png";
     this.tryItNowUrl = `/organizations/${orgId}/members`;
   }

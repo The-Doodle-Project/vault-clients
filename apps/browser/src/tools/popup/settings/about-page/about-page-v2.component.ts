@@ -71,7 +71,7 @@ export class AboutPageV2Component {
       acceptButtonText: { key: "continue" },
     });
     if (confirmed) {
-      await BrowserApi.createNewTab("https://pw.thedoodleproject.com/help");
+      await BrowserApi.createNewTab("https://tdpvault.app/how-it-works/");
     }
   }
 
