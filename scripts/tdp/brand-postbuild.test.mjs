@@ -7,7 +7,7 @@ import {
   patchCss,
   patchSvg,
   main,
-  shortenDescriptions,
+  checkDescriptions,
   fixExtensionFonts,
 } from "./brand-postbuild.mjs";
 
@@ -81,7 +81,7 @@ test("main applies the layer to a build dir and fails loudly when upstream chang
   assert.throws(() => main(bad), /did not apply/);
 });
 
-test("shortens only the locales whose description Apple would reject", () => {
+test("stops on a description Apple would reject", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "desc-"));
   fs.mkdirSync(path.join(dir, "locales", "en"), { recursive: true });
   fs.writeFileSync(
@@ -95,14 +95,11 @@ test("shortens only the locales whose description Apple would reject", () => {
       JSON.stringify({ extDesc: { message } }),
     );
   };
-  const read = (l) =>
-    JSON.parse(fs.readFileSync(path.join(dir, "_locales", l, "messages.json"), "utf8")).extDesc
-      .message;
   write("en", "x".repeat(113));
   write("de", "y".repeat(112));
-  assert.equal(shortenDescriptions(dir), 1);
-  assert.ok([...read("en")].length <= 112);
-  assert.equal(read("de"), "y".repeat(112));
+  assert.throws(() => checkDescriptions(dir), /en: extDesc is over 112/);
+  write("en", "x".repeat(112));
+  checkDescriptions(dir);
 });
 
 test("extension CSS loses the unapproved faces and reaches Inter from its own folder", () => {
