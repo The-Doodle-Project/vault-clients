@@ -25,24 +25,21 @@ export const MARKS = [
   "M47.948 7.444", // the lettering in the product logos
 ];
 export const BLUES =
-  /#(?:175ddc|1252a3|1a41ac|020f66|0e3781|6f9df1)\b|\b23,? 93,? 220\b|\b26,? 65,? 172\b|\b2,? 15,? 102\b/gi;
+  /#(?:175ddc|1252a3|1a41ac|020f66|0e3781|6f9df1)(?=[0-9a-f]{2}\b|\b)|\b23(?:, ?| )93(?:, ?| )220\b|\b26(?:, ?| )65(?:, ?| )172\b|\b2(?:, ?| )15(?:, ?| )102\b/gi;
 const NAME = /bitwarden/i;
 
-// Visible-looking strings in JavaScript: quoted text with the capitalised name next to a space.
-const JS_TEXT =
-  /(["'`])((?:(?!\1)[^\\\n]|\\.){0,200}?\bBitwarden\b(?:(?!\1)[^\\\n]|\\.){0,200}?)\1/g;
+// The name as a word in JavaScript. Code names (launchBitwardenUrl, @bitwarden/common) are not capitalised words, so no
+// quote matching is needed and template strings, padding and punctuation cannot hide it.
+const JS_NAME = /(?<![A-Za-z$_])(?:Bitwarden|BITWARDEN)(?![A-Za-z_])/g;
+// Upstream's website pages and store listings that a person could be sent to.
+const LINKS =
+  /https:\/\/(?:www\.)?bitwarden\.com\/(?:help|contact|blog|resources|learning|download|browser-start|products(?!\/authenticator)|pricing|terms|privacy|email-preferences)|nngceckbapebfimnlniiiahkandclblb|jbkfoedolllekgbhcbcoahefnbanhhlh|id1352778147|id1137397744|com\.x8bit\.bitwarden/g;
 
 export const ALLOWED = [
   {
     kind: "name",
     file: /\.js$/,
-    what: /^Bitwarden Authenticator$/,
-    why: "two-step setup links to that company's real app by its own name",
-  },
-  {
-    kind: "name",
-    file: /\.js$/,
-    what: /Based on Bitwarden's open source clients|^© Bitwarden Inc\. 2015-/,
+    what: /Based on Bitwarden's open source clients|© Bitwarden Inc\. 2015-/,
     why: "licence attribution and copyright (GPL-3.0)",
   },
   {
@@ -54,8 +51,14 @@ export const ALLOWED = [
   {
     kind: "name",
     file: /\.js$/,
-    what: /^(?:sourceName|displayName|name):"Bitwarden"$|^Bitwarden \((?:json|csv)\)$/,
+    what: /(?:sourceName|displayName):"Bitwarden"|"Bitwarden \((?:json|csv)\)"/,
     why: "import source: the file format comes from that product",
+  },
+  {
+    kind: "name",
+    file: /\.js$/,
+    what: /"Bitwarden Authenticator"/,
+    why: "two-step setup links to that company's real app by its own name",
   },
   {
     kind: "name",
@@ -103,16 +106,10 @@ export function scanText(rel, text) {
       add("name", m[0]);
     }
   } else if (/\.m?js$/.test(rel)) {
-    for (const m of text.matchAll(JS_TEXT)) {
-      if (m[2] === "Bitwarden") {
-        // Keep the property it is assigned to: a menu `title:` and an import `sourceName:` are not the same thing.
-        const before =
-          /[\w$]*\s*[:=(,[?+]?\s*$/.exec(text.slice(Math.max(0, m.index - 40), m.index))?.[0] ?? "";
-        add("name", `${before}"Bitwarden"`);
-      } else if (/\s/.test(m[2].trim())) {
-        add("name", m[2]);
-      }
+    for (const m of text.matchAll(JS_NAME)) {
+      add("name", text.slice(Math.max(0, m.index - 40), m.index + 50));
     }
+    new Set(text.match(LINKS) ?? []).forEach((l) => add("link", l));
   }
   return found;
 }

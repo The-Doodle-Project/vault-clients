@@ -6,6 +6,16 @@
   <div bitDialogContent>
     <p>{{ "basedOnBitwarden" | i18n }}</p>
     <p>&copy; Bitwarden Inc. 2015-{{ year }}</p>
+    <p>
+      <a bitLink href="/licenses/LICENSE_GPL.txt" target="_blank">GPL-3.0</a> &middot;
+      <a
+        bitLink
+        href="https://github.com/doodlemania2/vault-clients"
+        target="_blank"
+        rel="noreferrer"
+        >github.com/doodlemania2/vault-clients</a
+      >
+    </p>
 
     <div #version>
       <p>{{ "version" | i18n }}: {{ version$ | async }}</p>

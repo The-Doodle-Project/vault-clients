@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { brandLocale, brandLocales } from "./brand-locales.mjs";
+import { patchLinks } from "./brand-postbuild.mjs";
 import { ALLOWED, MARKS, scanDir, scanText } from "./scan-upstream.mjs";
 
 const kinds = (rel, text) => scanText(rel, text).map((f) => f.kind);
@@ -65,6 +66,28 @@ test("a bare name is allowed only as an import source, never as a menu title", (
   assert.ok(allowed('{id:"x",sourceName:"Bitwarden"}'));
   assert.ok(!allowed('{id:"root",title:"Bitwarden"}'));
   assert.ok(!allowed('const i="Bitwarden"+t'));
+});
+
+test("padding, punctuation, template strings and tight blues cannot hide", () => {
+  [
+    '" Bitwarden "',
+    '"Bitwarden."',
+    '"Bitwarden-Konto"',
+    "`Bitwarden${x}`",
+    "otpauth://totp/Bitwarden:",
+  ].forEach((t) => assert.deepEqual(kinds("a.js", t), ["name"], t));
+  ["rgb(23,93,220)", "#175ddc1a"].forEach((b) => assert.deepEqual(kinds("a.css", b), ["blue"], b));
+});
+
+test("upstream links are redirected, their authenticator app is not", () => {
+  const src =
+    'a("https://bitwarden.com/browser-start/");b("https://bitwarden.com/help/x/#y");c("https://chromewebstore.google.com/detail/bitwarden-password-manage/nngceckbapebfimnlniiiahkandclblb");d("https://apps.apple.com/us/app/bitwarden/id1352778147?mt=12")';
+  assert.equal(kinds("a.js", src).filter((k) => k === "link").length, 4);
+  const { js, n } = patchLinks(src);
+  assert.equal(n, 4);
+  assert.deepEqual(kinds("a.js", js), []);
+  const auth = '"https://bitwarden.com/products/authenticator/"';
+  assert.equal(patchLinks(auth).js, auth);
 });
 
 test("ignores code identifiers", () => {

@@ -55,10 +55,10 @@ export function patchCss(css) {
       .join("\n"),
   );
   // Upstream's blues, where a token of theirs is not already overridden by the house theme.
-  rule("blue-600", /#175ddc\b/gi, "#0f3d3e");
-  rule("blue-600-rgb", /\b23(,?) 93(,?) 220\b/g, "15$1 61$2 62");
-  rule("blue-700-rgb", /\b26(,?) 65(,?) 172\b/g, "12$1 49$2 50");
-  rule("blue-navy-rgb", /\b2(,?) 15(,?) 102\b/g, "8$1 36$2 37");
+  rule("blue-600", /#175ddc(?=[0-9a-f]{2}\b|\b)/gi, "#0f3d3e");
+  rule("blue-600-rgb", /\b23(,? ?)93(,? ?)220\b/g, "15$161$262");
+  rule("blue-700-rgb", /\b26(,? ?)65(,? ?)172\b/g, "12$149$250");
+  rule("blue-navy-rgb", /\b2(,? ?)15(,? ?)102\b/g, "8$136$237");
   const bwi = stripBwiFont(css);
   css = bwi.css;
   applied.push(...bwi.applied);
@@ -170,6 +170,64 @@ export function fixExtensionFonts(css, fontsRel) {
     .replace(/url\(fonts\/inter-latin-/g, `url(${fontsRel || "."}/inter-latin-`);
 }
 
+const HELP = "https://tdpvault.app/how-it-works/";
+
+/** Sends upstream's website and store listings to our own pages. Their Authenticator app stays: we link to it by name. */
+export function patchLinks(js) {
+  let n = 0;
+  const to = (url) => () => {
+    n += 1;
+    return url;
+  };
+  const end = "[^\"'`\\s<>\\\\)]*";
+  const out = js
+    .replace(
+      new RegExp(`https://bitwarden\\.com/privacy/?`, "g"),
+      to("https://tdpvault.app/privacy/"),
+    )
+    .replace(
+      new RegExp(
+        `https://(?:www\\.)?bitwarden\\.com/(?:help|contact|blog|resources|learning|download|browser-start|products(?!/authenticator)|pricing|terms|email-preferences)${end}`,
+        "g",
+      ),
+      to(HELP),
+    )
+    .replace(
+      new RegExp(
+        `https://(?:chromewebstore\\.google\\.com|chrome\\.google\\.com/webstore|addons\\.mozilla\\.org|addons\\.opera\\.com|microsoftedge\\.microsoft\\.com)/${end}(?:bitwarden|jbkfoedolllekgbhcbcoahefnbanhhlh)${end}`,
+        "g",
+      ),
+      to(HELP),
+    )
+    .replace(
+      new RegExp(`https://apps\\.apple\\.com/${end}/id(?:1352778147|1137397744)${end}`, "g"),
+      to(HELP),
+    )
+    .replace(
+      new RegExp(
+        `https://play\\.google\\.com/store/apps/details\\?id=com\\.x8bit\\.bitwarden${end}`,
+        "g",
+      ),
+      to(HELP),
+    );
+  return { js: out, n };
+}
+
+/** Links in every script, and the GPL text beside the other licences. */
+function finishBuild(dir) {
+  let links = 0;
+  for (const f of walk(dir).filter((p) => /\.m?js$/.test(p))) {
+    const { js, n } = patchLinks(fs.readFileSync(f, "utf8"));
+    if (n) fs.writeFileSync(f, js);
+    links += n;
+  }
+  fs.copyFileSync(
+    path.join(HERE, "../../LICENSE_GPL.txt"),
+    path.join(dir, "licenses", "LICENSE_GPL.txt"),
+  );
+  console.log(`links: ${links} upstream website and store links sent to tdpvault.app`);
+}
+
 /** Icons only (the extension build): swap the icon font for the generated stylesheet. */
 export function iconsOnly(dir) {
   const all = walk(dir);
@@ -236,6 +294,7 @@ export function iconsOnly(dir) {
       fs.writeFileSync(f, h.replace("</head>", `<link rel="stylesheet" href="${rel}">\n</head>`));
     }
   }
+  finishBuild(dir);
   console.log(`extension theme ${themeName}; css swaps: ${[...swaps].sort().join(", ") || "none"}`);
   console.log(
     `icon layer applied to ${patched} CSS file(s), ${removed} font file(s) removed, ${name}`,
@@ -286,6 +345,7 @@ export function main(dir) {
       fs.writeFileSync(f, h);
     }
   }
+  finishBuild(dir);
   const must = [
     "inter-font-face",
     "bwi-font-face-removed",

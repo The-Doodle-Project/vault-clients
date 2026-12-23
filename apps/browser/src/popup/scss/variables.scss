@@ -8,7 +8,7 @@ $font-family-sans-serif: Inter, system-ui, "Helvetica Neue", Helvetica, Arial, s
 $font-family-monospace: Menlo, Monaco, Consolas, "Courier New", monospace;
 $text-color: #000000;
 $border-color-dark: #ddd;
-$brand-primary: #175ddc;
+$brand-primary: #0f3d3e;
 $brand-success: #017e45;
 $background-color: #f0f0f0;
 $button-color-primary: darken($brand-primary, 8%);
@@ -32,10 +32,10 @@ $themes: (
     backgroundColor: #161c26,
     inputBorderColor: #4c525f,
     inputBackgroundColor: #2f343d,
-    buttonPrimaryColor: #6f9df1,
-    primaryColor: #6f9df1,
+    buttonPrimaryColor: #6fb7ae,
+    primaryColor: #6fb7ae,
     successColor: #52e07c,
-    passwordNumberColor: #6f9df1,
+    passwordNumberColor: #6fb7ae,
     passwordSpecialColor: #ff8d85,
   ),
 );
