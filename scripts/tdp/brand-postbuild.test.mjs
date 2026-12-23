@@ -48,6 +48,11 @@ test("patchSvg replaces font stacks only", () => {
 
 test("main applies the layer to a build dir and fails loudly when upstream changed", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tdpbrand-"));
+  fs.mkdirSync(path.join(dir, "locales", "en"), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "locales", "en", "messages.json"),
+    '{"a":{"message":"TDPVault"}}',
+  );
   fs.writeFileSync(path.join(dir, "index.html"), "<html><head></head><body></body></html>");
   fs.mkdirSync(path.join(dir, "fonts"));
   fs.writeFileSync(path.join(dir, "fonts", "bwi-font.x.ttf"), "x");
@@ -66,6 +71,11 @@ test("main applies the layer to a build dir and fails loudly when upstream chang
   assert.match(fs.readFileSync(path.join(dir, "index.html"), "utf8"), new RegExp(iconCss));
   assert.doesNotMatch(fs.readFileSync(path.join(dir, "styles.css"), "utf8"), /bwi-font/);
   const bad = fs.mkdtempSync(path.join(os.tmpdir(), "tdpbrand-"));
+  fs.mkdirSync(path.join(bad, "locales", "en"), { recursive: true });
+  fs.writeFileSync(
+    path.join(bad, "locales", "en", "messages.json"),
+    '{"a":{"message":"TDPVault"}}',
+  );
   fs.writeFileSync(path.join(bad, "index.html"), "<html><head></head></html>");
   fs.writeFileSync(path.join(bad, "styles.css"), "a{color:red}");
   assert.throws(() => main(bad), /did not apply/);
@@ -73,6 +83,11 @@ test("main applies the layer to a build dir and fails loudly when upstream chang
 
 test("shortens only the locales whose description Apple would reject", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "desc-"));
+  fs.mkdirSync(path.join(dir, "locales", "en"), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "locales", "en", "messages.json"),
+    '{"a":{"message":"TDPVault"}}',
+  );
   const write = (l, message) => {
     fs.mkdirSync(path.join(dir, "_locales", l), { recursive: true });
     fs.writeFileSync(

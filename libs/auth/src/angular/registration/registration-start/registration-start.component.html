@@ -20,27 +20,7 @@
       <input id="register-start_form_input_name" bitInput type="text" formControlName="name" />
     </bit-form-field>
 
-    <bit-form-control *ngIf="!isSelfHost">
-      <input
-        id="register-start-form-input-receive-marketing-emails"
-        type="checkbox"
-        bitCheckbox
-        formControlName="receiveMarketingEmails"
-      />
-      <bit-label for="register-start-form-input-receive-marketing-emails">
-        {{ "receiveMarketingEmails" | i18n }}
-        <a
-          bitLink
-          linkType="primary"
-          href="https://bitwarden.com/email-preferences"
-          target="_blank"
-          rel="noreferrer"
-        >
-          {{ "unsubscribe" | i18n }}
-        </a>
-        {{ "atAnyTime" | i18n }}
-      </bit-label>
-    </bit-form-control>
+    <!-- TDPVault sends no marketing email, so there is nothing to opt in to -->
 
     <button
       [block]="true"
@@ -55,19 +35,11 @@
 
     <p bitTypography="helper" class="tw-text-main tw-text-xs tw-mb-0">
       {{ "byContinuingYouAgreeToThe" | i18n }}
+      <!-- TDPVault has a privacy policy and no separate terms page yet -->
       <a
         bitLink
         linkType="primary"
-        href="https://bitwarden.com/terms/"
-        target="_blank"
-        rel="noreferrer"
-        >{{ "termsOfService" | i18n }}</a
-      >
-      {{ "and" | i18n }}
-      <a
-        bitLink
-        linkType="primary"
-        href="https://bitwarden.com/privacy/"
+        href="https://tdpvault.app/privacy/"
         target="_blank"
         rel="noreferrer"
         >{{ "privacyPolicy" | i18n }}</a

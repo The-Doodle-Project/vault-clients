@@ -1,8 +1,8 @@
 {
   "urls": {
-    "icons": "https://pw.thedoodleproject.com/icons",
-    "notifications": "https://pw.thedoodleproject.com/notifications",
-    "scim": "https://pw.thedoodleproject.com/scim"
+    "icons": "https://app.tdpvault.app/icons",
+    "notifications": "https://app.tdpvault.app/notifications",
+    "scim": "https://app.tdpvault.app/scim"
   },
   "stripeKey": "pk_live_bpN0P37nMxrMQkcaHXtAybJk",
   "braintreeKey": "production_qfbsv8kc_njj2zjtyngtjmbjd",

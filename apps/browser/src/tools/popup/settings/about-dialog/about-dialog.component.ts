@@ -9,18 +9,21 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import {
-  DialogRef,
   ButtonModule,
   DialogModule,
+  DialogRef,
+  LinkModule,
   ToastService,
   TypographyModule,
 } from "@bitwarden/components";
+
+import { BrowserApi } from "../../../../platform/browser/browser-api";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "about-dialog.component.html",
-  imports: [CommonModule, JslibModule, DialogModule, ButtonModule, TypographyModule],
+  imports: [CommonModule, JslibModule, DialogModule, ButtonModule, LinkModule, TypographyModule],
 })
 export class AboutDialogComponent {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
@@ -47,6 +50,10 @@ export class AboutDialogComponent {
     private sdkService: SdkService,
   ) {
     this.version$ = defer(() => this.platformUtilsService.getApplicationVersion());
+  }
+
+  protected openLicense() {
+    void BrowserApi.createNewTab(BrowserApi.getRuntimeURL("licenses/LICENSE_GPL.txt"));
   }
 
   protected copyVersion() {

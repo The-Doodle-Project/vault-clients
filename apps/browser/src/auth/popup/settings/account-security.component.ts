@@ -503,7 +503,7 @@ export class AccountSecurityComponent implements OnInit, OnDestroy {
     if (confirmed) {
       // FIXME: Verify that this floating promise is intentional. If it is, add an explanatory comment and ensure there is proper error handling.
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      BrowserApi.createNewTab("https://pw.thedoodleproject.com/help");
+      BrowserApi.createNewTab("https://tdpvault.app/how-it-works/");
     }
   }
 

@@ -41,7 +41,7 @@ export class DesktopAutotypeGaPolicy extends BasePolicyEditDefinition {
       {{ "desktopAppAutofillPolicyDrawerDesc" | i18n }}
       <a
         bitLink
-        href="https://pw.thedoodleproject.com/help"
+        href="https://tdpvault.app/how-it-works/"
         target="_blank"
         rel="noreferrer"
         endIcon="bwi-external-link"
