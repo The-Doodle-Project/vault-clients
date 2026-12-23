@@ -80,6 +80,12 @@ export function patchCss(css) {
     /background:\s*linear-gradient\(135deg,\s*transparent 50%,\s*rgb\(var\(--color-text-main\)\) 50%\);/,
     "background: rgb(var(--color-text-main));\n    clip-path: polygon(100% 0, 100% 100%, 0 100%);",
   );
+  // A decorative fade behind one dialog's scroll area (tw-bg-gradient-to-t): the brand allows no gradients.
+  rule(
+    "fade-gradient",
+    /background-image:\s*linear-gradient\(to top,\s*var\(--tw-gradient-stops\)\);/g,
+    "background-image: none;",
+  );
   return { css, applied };
 }
 

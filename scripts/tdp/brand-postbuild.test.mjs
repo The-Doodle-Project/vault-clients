@@ -98,3 +98,10 @@ test("extension CSS loses the unapproved faces and reaches Inter from its own fo
   assert.ok(!out.includes("Open Sans"));
   assert.match(out, /url\(\.\.\/popup\/fonts\/inter-latin-400-normal\.woff2\)/);
 });
+
+test("patchCss drops the scroll fade gradient, every copy of it", () => {
+  const rule = ".a::after { background-image: linear-gradient(to top, var(--tw-gradient-stops)); }";
+  const { css, applied } = patchCss(`${rule}\n${rule}`);
+  assert.doesNotMatch(css, /gradient\(/);
+  assert.ok(applied.includes("fade-gradient"));
+});
