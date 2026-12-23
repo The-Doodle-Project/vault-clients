@@ -45,6 +45,7 @@ jobs:
           # Fleet brand check (STANDARD 8.10) on the whole build output, not just index.html.
           rm -rf /tmp/web-vault-out && docker cp "$c":/web-vault /tmp/web-vault-out
           node scripts/check-brand.mjs --app /tmp/web-vault-out
+          node scripts/tdp/scan-upstream.mjs /tmp/web-vault-out
       - name: Push
         env:
           REG_USER: ${{ secrets.FLEET_REGISTRY_USERNAME }}

@@ -53,6 +53,7 @@ jobs:
           npm ci
           (cd apps/browser && MANIFEST_VERSION=3 npm run build:prod:safari)
           node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
+          node scripts/tdp/scan-upstream.mjs apps/browser/build
           tar -czf extension.tar.gz -C apps/browser/build .
       - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3
         with:

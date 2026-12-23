@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { brandLocales } from "./brand-locales.mjs";
 import { buildCss, LICENSE_DIR } from "./icons/generate.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -53,6 +54,11 @@ export function patchCss(css) {
       )
       .join("\n"),
   );
+  // Upstream's blues, where a token of theirs is not already overridden by the house theme.
+  rule("blue-600", /#175ddc\b/gi, "#0f3d3e");
+  rule("blue-600-rgb", /\b23(,?) 93(,?) 220\b/g, "15$1 61$2 62");
+  rule("blue-700-rgb", /\b26(,?) 65(,?) 172\b/g, "12$1 49$2 50");
+  rule("blue-navy-rgb", /\b2(,?) 15(,?) 102\b/g, "8$1 36$2 37");
   const bwi = stripBwiFont(css);
   css = bwi.css;
   applied.push(...bwi.applied);
@@ -192,6 +198,8 @@ export function iconsOnly(dir) {
     m.short_name = "TDPVault";
     fs.writeFileSync(mf, JSON.stringify(m, null, 2));
   }
+  const names = brandLocales(dir);
+  console.log(`names: ${names.strings} translated strings in ${names.files} languages`);
   shortenDescriptions(dir);
   // Only the extension's own pages need it: the popup and, when present, the options page.
   const pages = ["popup/index.html", "popup/options.html", "options/index.html"]
@@ -246,6 +254,8 @@ export function main(dir) {
   const themeName = `tdp-theme.${crypto.createHash("sha256").update(themeSrc).digest("hex").slice(0, 10)}.css`;
   fs.writeFileSync(path.join(dir, themeName), themeSrc);
 
+  const names = brandLocales(dir);
+  console.log(`names: ${names.strings} translated strings in ${names.files} languages`);
   const removedFonts = dropBwiFontFiles(dir);
   const iconsName = writeIcons(dir);
   const all = walk(dir);

@@ -31,6 +31,8 @@ jobs:
           node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
           node scripts/check-brand.mjs --app apps/browser/build > "out/brand-report-$B.txt" 2>&1 || true
           cat "out/brand-report-$B.txt"
+          # Blocking: upstream logo, blues or name anywhere in the built package, JavaScript and every language included.
+          node scripts/tdp/scan-upstream.mjs apps/browser/build
           # dist:* already zipped the unbranded build; zip the branded build dir instead
           rm -f apps/browser/dist/*"$B"*.zip
           (cd apps/browser/build && zip -qr "../../../out/tdpvault-$B.zip" .)

@@ -61,6 +61,7 @@ html.theme_light {
   --color-primary-600: 15 61 62;
   --color-primary-700: 12 49 50;
   --color-primary-900: 7 30 31;
+  --color-text-muted: 90 96 112;
 }
 html.theme_dark {
   --color-primary-100: 20 45 46;
@@ -69,6 +70,7 @@ html.theme_dark {
   --color-primary-600: 111 183 174;
   --color-primary-700: 150 208 200;
   --color-primary-900: 205 235 231;
+  --color-text-muted: 169 173 184;
 }
 @media (prefers-color-scheme: dark) {
   html.theme_system {
@@ -78,6 +80,7 @@ html.theme_dark {
     --color-primary-600: 111 183 174;
     --color-primary-700: 150 208 200;
     --color-primary-900: 205 235 231;
+    --color-text-muted: 169 173 184;
   }
 }
 
@@ -98,6 +101,7 @@ html.theme_dark {
   --color-brand-700-rgb: 15, 61, 62;
   --color-brand-800-rgb: 12, 49, 50;
   --color-brand-950-rgb: 5, 24, 25;
+  --color-teal-400: #6fb7ae;
   --color-gray-050: #f7f3ea;
   --color-gray-100: #ece7dc;
   --color-gray-200: #ddd7ca;
