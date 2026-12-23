@@ -128,6 +128,36 @@ function linkIcons(dir, file, name) {
   fs.writeFileSync(file, h);
 }
 
+/** Apple rejects an extension description over 112 characters in any locale (90862); Chrome allows 132. */
+export function shortenDescriptions(dir) {
+  const root = path.join(dir, "_locales");
+  if (!fs.existsSync(root)) return 0;
+  const short =
+    "A free, private password manager for your passwords, passkeys and sensitive data on all your devices.";
+  let changed = 0;
+  for (const locale of fs.readdirSync(root)) {
+    const f = path.join(root, locale, "messages.json");
+    if (!fs.existsSync(f)) continue;
+    const m = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (m.extDesc && [...m.extDesc.message].length > 112) {
+      m.extDesc.message = short;
+      fs.writeFileSync(f, JSON.stringify(m, null, 2));
+      changed += 1;
+    }
+  }
+  return changed;
+}
+
+/** Drops the unapproved inlined faces (Open Sans, Source Code Pro) and points Inter at popup/fonts from any folder. */
+export function fixExtensionFonts(css, fontsRel) {
+  return css
+    .replace(
+      /@font-face\s*\{[^}]*font-family:\s*["']?(?:Open Sans|Source Code Pro)["']?[^}]*\}/g,
+      "",
+    )
+    .replace(/url\(fonts\/inter-latin-/g, `url(${fontsRel || "."}/inter-latin-`);
+}
+
 /** Icons only (the extension build): swap the icon font for the generated stylesheet. */
 export function iconsOnly(dir) {
   const all = walk(dir);
@@ -156,6 +186,7 @@ export function iconsOnly(dir) {
     m.short_name = "TDPVault";
     fs.writeFileSync(mf, JSON.stringify(m, null, 2));
   }
+  shortenDescriptions(dir);
   // Only the extension's own pages need it: the popup and, when present, the options page.
   const pages = ["popup/index.html", "popup/options.html", "options/index.html"]
     .map((r) => path.join(dir, r))
@@ -175,11 +206,17 @@ export function iconsOnly(dir) {
     (p) => p.endsWith(".css") && !/tdp-(theme|icons)\.[0-9a-f]+\.css$/.test(p),
   )) {
     const { css, applied } = patchCss(fs.readFileSync(f, "utf8"));
-    fs.writeFileSync(f, css);
+    fs.writeFileSync(
+      f,
+      fixExtensionFonts(css, path.relative(path.dirname(f), path.join(popup, "fonts"))),
+    );
     applied.forEach((a) => swaps.add(a));
   }
   for (const f of walk(dir).filter((p) => p.endsWith(".html"))) {
-    let h = fs.readFileSync(f, "utf8");
+    let h = fs.readFileSync(f, "utf8").replace(/<title>\s*<\/title>/, "<title>TDPVault</title>");
+    if (path.basename(f) === "background.html" && !h.includes("<title>"))
+      h = h.replace("</head>", "<title>TDPVault</title>\n</head>");
+    fs.writeFileSync(f, h);
     const rel = path.relative(path.dirname(f), path.join(popup, themeName));
     if (!/tdp-theme\.[0-9a-f]+\.css/.test(h) && h.includes("</head>")) {
       fs.writeFileSync(f, h.replace("</head>", `<link rel="stylesheet" href="${rel}">\n</head>`));

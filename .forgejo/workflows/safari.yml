@@ -69,6 +69,14 @@ jobs:
           sed -i '' -e "s/\"app\.TDPVault\"/\"$APP_ID\"/g" -e "s/\"app\.tdpvault\.Extension\"/\"$EXT_ID\"/g" \
                     -e "s/= app\.TDPVault;/= $APP_ID;/g" -e "s/= app\.tdpvault\.Extension;/= $EXT_ID;/g" "$f"
           grep -aqF "$APP_ID" "$f" && grep -aqF "$EXT_ID" "$f" || { echo "::error::could not set the bundle ids"; exit 1; }
+          # The App Store rejects a Mac app without a category (90242). The converter writes none.
+          found=0
+          while IFS= read -r plist; do
+            /usr/libexec/PlistBuddy -c "Delete :LSApplicationCategoryType" "$plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :LSApplicationCategoryType string public.app-category.productivity" "$plist"
+            found=1
+          done < <(find "$out" -name Info.plist -not -path '*Extension*')
+          [ "$found" = 1 ] || { echo "::error::no app Info.plist in the converted project"; exit 1; }
           echo "PROJ=$proj" >> "$GITHUB_ENV"
       - name: Build unsigned (proves the wrapper compiles)
         shell: bash
