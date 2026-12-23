@@ -66,6 +66,9 @@ test("a bare name is allowed only as an import source, never as a menu title", (
   assert.ok(allowed('{id:"x",sourceName:"Bitwarden"}'));
   assert.ok(!allowed('{id:"root",title:"Bitwarden"}'));
   assert.ok(!allowed('const i="Bitwarden"+t'));
+  assert.ok(!allowed('{sourceName:"Bitwarden"},{title:"Bitwarden"}'));
+  assert.ok(!allowed('rp:{name:"Bitwarden"}'));
+  assert.ok(allowed("/**\n * the Bitwarden app\n */"));
 });
 
 test("padding, punctuation, template strings and tight blues cannot hide", () => {

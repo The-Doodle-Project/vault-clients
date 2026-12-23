@@ -39,7 +39,7 @@ export const ALLOWED = [
   {
     kind: "name",
     file: /\.js$/,
-    what: /Based on Bitwarden's open source clients|© Bitwarden Inc\. 2015-/,
+    what: /Based on «Bitwarden»'s open source clients|© «Bitwarden» Inc\. 2015-/,
     why: "licence attribution and copyright (GPL-3.0)",
   },
   {
@@ -51,19 +51,25 @@ export const ALLOWED = [
   {
     kind: "name",
     file: /\.js$/,
-    what: /(?:sourceName|displayName):"Bitwarden"|"Bitwarden \((?:json|csv)\)"/,
+    what: /(?:sourceName|displayName):"«Bitwarden»"|"«Bitwarden» \((?:json|csv)\)"|\bbitwarden:\{name:"«Bitwarden»"|\bid:[\w$.]+\.bitwarden,name:"«Bitwarden»"/,
     why: "import source: the file format comes from that product",
   },
   {
     kind: "name",
     file: /\.js$/,
-    what: /"Bitwarden Authenticator"/,
+    what: /"«Bitwarden» Authenticator"/,
     why: "two-step setup links to that company's real app by its own name",
   },
   {
     kind: "name",
     file: /\.js$/,
-    what: /\[(?:Native Messaging )?IPC\]/,
+    what: /\.set\("«Bitwarden»-(?:Client-Name|Client-Version|Package-Type)"/,
+    why: "request header the server reads",
+  },
+  {
+    kind: "name",
+    file: /\.js$/,
+    what: /\[(?:Native Messaging )?IPC\][^"'`]*«Bitwarden» Desktop/,
     why: "developer log line, never shown",
   },
 ];
@@ -107,7 +113,17 @@ export function scanText(rel, text) {
     }
   } else if (/\.m?js$/.test(rel)) {
     for (const m of text.matchAll(JS_NAME)) {
-      add("name", text.slice(Math.max(0, m.index - 40), m.index + 50));
+      // Comments survive in the content scripts; a line that starts as one is never shown.
+      const line = text.slice(text.lastIndexOf("\n", m.index) + 1, m.index).trimStart();
+      if (/^(?:\*|\/\*|\/\/)/.test(line)) {
+        continue;
+      }
+      // «» marks the word that was found, so an allowed string next to it cannot excuse it.
+      const end = m.index + m[0].length;
+      add(
+        "name",
+        `${text.slice(Math.max(0, m.index - 80), m.index)}«${m[0]}»${text.slice(end, end + 50)}`,
+      );
     }
     new Set(text.match(LINKS) ?? []).forEach((l) => add("link", l));
   }
