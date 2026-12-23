@@ -2,7 +2,7 @@ name: safari
 # TDPVault Safari web extension for the Mac App Store (TDP-956). Manual only, like extension.yml: never on push or pull request,
 # so there is no sandbox twin (TDP-1066). Runs on m1 (tdp-heavy, Xcode), never m4.
 #
-# 1. Builds the Chrome (MV3) extension, applies the TDPVault icon layer, and wraps it with Apple's
+# 1. Builds the Safari (MV3) extension, applies the TDPVault icon layer, and wraps it with Apple's
 #    safari-web-extension-converter into a Mac app (app.tdpvault) plus Safari extension (app.tdpvault.extension).
 # 2. Always: an unsigned build proves the wrapper compiles.
 # 3. Only with upload=true: signs a Mac App Store archive and uploads it to App Store Connect. The App Store Connect
@@ -46,12 +46,12 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-      - name: Build the Chrome extension and apply the icon layer
+      - name: Build the Safari extension and apply the icon layer
         shell: bash
         run: |
           set -euo pipefail
           npm ci
-          (cd apps/browser && npm run build:prod:chrome)
+          (cd apps/browser && MANIFEST_VERSION=3 npm run build:prod:safari)
           node scripts/tdp/brand-postbuild.mjs --icons-only apps/browser/build
           tar -czf extension.tar.gz -C apps/browser/build .
       - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3
@@ -70,20 +70,35 @@ jobs:
         run: |
           echo "::error::upload=true is only allowed from main"
           exit 1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      # The artifact comes from the job that ran npm, so trust nothing in it but one archive of plain files.
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2 (v3 protocol: the Forgejo artifact server)
         with:
           name: safari-extension-build
+          path: incoming
+      - name: Keep only the archive and empty the workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -f incoming/extension.tar.gz ] && [ ! -L incoming/extension.tar.gz ] || { echo "::error::no extension archive"; exit 1; }
+          mv incoming/extension.tar.gz "$RUNNER_TEMP/extension.tar.gz"
+          find . -mindepth 1 -delete
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Unpack the built extension
         shell: bash
         run: |
           set -euo pipefail
+          a="$RUNNER_TEMP/extension.tar.gz"
+          if tar -tvzf "$a" | grep -qv '^[-d]'; then echo "::error::the archive holds a link or a special file"; exit 1; fi
           rm -rf apps/browser/build
           mkdir -p apps/browser/build
-          tar -xzf extension.tar.gz -C apps/browser/build
+          tar -xzf "$a" -C apps/browser/build
+          rm -f "$a"
           [ -f apps/browser/build/manifest.json ] || { echo "::error::no manifest.json in the built extension"; exit 1; }
+          # Without this permission Safari never reaches the native handler, so copy and download would do nothing.
+          /usr/bin/python3 -I -c 'import json,sys;sys.exit("nativeMessaging" not in json.load(open("apps/browser/build/manifest.json"))["permissions"])' \
+            || { echo "::error::nativeMessaging is not a required permission"; exit 1; }
       - name: Wrap it as a Mac app and Safari extension
         shell: bash
         env:
@@ -114,11 +129,13 @@ jobs:
           # clipboard clearing and downloads would do nothing. Install the client's own handler over it.
           handler="$(find "$out" -name SafariWebExtensionHandler.swift)"
           [ -f "$handler" ] || { echo "::error::no native handler in the converted project"; exit 1; }
-          cp apps/browser/src/safari/safari/SafariWebExtensionHandler.swift "$handler"
+          cp scripts/tdp/safari/SafariWebExtensionHandler.swift "$handler"
           # The handler saves downloads and exports through a save panel, so the sandboxed extension needs write access
           # to the file the user picks; the converter grants read only.
-          perl -0pi -e 's/("name": "TDPVault Extension".*?"ENABLE_USER_SELECTED_FILES": )"readonly"/$1"readwrite"/s' "$f"
-          grep -aqF '"ENABLE_USER_SELECTED_FILES": "readwrite"' "$f" || { echo "::error::could not give the extension write access to chosen files"; exit 1; }
+          # Every setting from the extension target on (the app target comes first and stays read only).
+          perl -0pi -e 's/("name": "TDPVault Extension".*)/(my $t = $1) =~ s#("ENABLE_USER_SELECTED_FILES": )"readonly"#$1"readwrite"#g; $t/se' "$f"
+          perl -0ne 'exit(!(/"name": "TDPVault Extension"(.*)/s && $1 =~ /"ENABLE_USER_SELECTED_FILES": "readwrite"/ && $1 !~ /"ENABLE_USER_SELECTED_FILES": "readonly"/))' "$f" \
+            || { echo "::error::could not give the extension write access to chosen files"; exit 1; }
           echo "PROJ=$proj" >> "$GITHUB_ENV"
       - name: Build unsigned (proves the wrapper compiles)
         shell: bash
