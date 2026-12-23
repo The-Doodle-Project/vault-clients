@@ -1,0 +1,16 @@
+# Advisories accepted for package-lock.json. Accepting one is Derek's decision; every entry has a reason and an end date.
+# Accepted by Derek on 2026-12-23 for 30 days: domutils is used only by build and test tools and is in no package we ship.
+# The fix (4.1.0) is ESM-only and the tools that use domutils still ask for 1.x to 3.x.
+
+# ignoreUntil works in old and new scanners (checked: 1.9.2, 2.0.0, 2.7.1). The newer name, effectiveUntil, is unknown
+# to older ones, which would then never expire the entry.
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-01-22T00:00:00Z
+reason = "build-only, no compatible fix. Accepted by Derek 2026-12-23, review 2027-01-22"
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+ignoreUntil = 2027-01-22T00:00:00Z
+reason = "build-only, no compatible fix. Accepted by Derek 2026-12-23, review 2027-01-22"
