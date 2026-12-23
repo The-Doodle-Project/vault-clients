@@ -14,7 +14,7 @@
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
   "extDesc": {
-    "message": "A free, private password manager. Secure your passwords, passkeys, and sensitive information on all your devices.",
+    "message": "Save and fill your passwords from your own TDPVault server.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {

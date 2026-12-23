@@ -72,6 +72,15 @@ test("a bare name is allowed only as an import source, never as a menu title", (
   assert.ok(!allowed('/*! banner */var t="Bitwarden"'));
 });
 
+test("the store summary is our English text in every language", () => {
+  const en = { extDesc: { message: "Ours" } };
+  assert.equal(
+    brandLocale({ extDesc: { message: "Kostenlos" } }, en).locale.extDesc.message,
+    "Ours",
+  );
+  assert.equal(brandLocale(en, en).changed, 0);
+});
+
 test("padding, punctuation, template strings and tight blues cannot hide", () => {
   [
     '" Bitwarden "',
