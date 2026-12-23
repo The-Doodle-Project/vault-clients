@@ -35,7 +35,15 @@
 
     <p bitTypography="helper" class="tw-text-main tw-text-xs tw-mb-0">
       {{ "byContinuingYouAgreeToThe" | i18n }}
-      <!-- TDPVault has a privacy policy and no separate terms page yet -->
+      <a
+        bitLink
+        linkType="primary"
+        href="https://tdpvault.app/terms/"
+        target="_blank"
+        rel="noreferrer"
+        >{{ "termsOfService" | i18n }}</a
+      >
+      {{ "and" | i18n }}
       <a
         bitLink
         linkType="primary"

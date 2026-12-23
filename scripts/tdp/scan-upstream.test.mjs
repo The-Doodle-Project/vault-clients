@@ -72,6 +72,15 @@ test("a bare name is allowed only as an import source, never as a menu title", (
   assert.ok(!allowed('/*! banner */var t="Bitwarden"'));
 });
 
+test("the store summary is our English text in every language", () => {
+  const en = { extDesc: { message: "Ours" } };
+  assert.equal(
+    brandLocale({ extDesc: { message: "Kostenlos" } }, en).locale.extDesc.message,
+    "Ours",
+  );
+  assert.equal(brandLocale(en, en).changed, 0);
+});
+
 test("padding, punctuation, template strings and tight blues cannot hide", () => {
   [
     '" Bitwarden "',
@@ -92,6 +101,10 @@ test("upstream links are redirected, their authenticator app is not", () => {
   assert.deepEqual(kinds("a.js", js), []);
   const auth = '"https://bitwarden.com/products/authenticator/"';
   assert.equal(patchLinks(auth).js, auth);
+  assert.equal(
+    patchLinks('"https://bitwarden.com/terms/#x";"https://bitwarden.com/privacy/"').js,
+    '"https://tdpvault.app/terms/";"https://tdpvault.app/privacy/"',
+  );
 });
 
 test("ignores code identifiers", () => {

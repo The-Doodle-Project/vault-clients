@@ -8,6 +8,9 @@ import path from "node:path";
 
 export const ATTRIBUTION_KEYS = new Set(["basedOnBitwarden", "gplAttribution"]);
 
+// The store summary. Upstream's translations of it say "free", and we make no price claims, so English is used everywhere.
+export const ENGLISH_ONLY_KEYS = new Set(["extDesc"]);
+
 const NAME = /bitwarden/i;
 
 export function swapName(text) {
@@ -23,6 +26,11 @@ export function brandLocale(locale, en) {
   let changed = 0;
   for (const [key, entry] of Object.entries(locale)) {
     out[key] = entry;
+    if (ENGLISH_ONLY_KEYS.has(key) && en[key]) {
+      changed += entry?.message === en[key].message ? 0 : 1;
+      out[key] = en[key];
+      continue;
+    }
     if (ATTRIBUTION_KEYS.has(key) || !NAME.test(entry?.message ?? "")) {
       continue;
     }

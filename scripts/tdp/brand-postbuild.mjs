@@ -140,24 +140,18 @@ function linkIcons(dir, file, name) {
   fs.writeFileSync(file, h);
 }
 
-/** Apple rejects an extension description over 112 characters in any locale (90862); Chrome allows 132. */
-export function shortenDescriptions(dir) {
+/** Apple rejects an extension description over 112 characters in any locale (90862), so the build stops on one. */
+export function checkDescriptions(dir) {
   const root = path.join(dir, "_locales");
-  if (!fs.existsSync(root)) return 0;
-  const short =
-    "A free, private password manager for your passwords, passkeys and sensitive data on all your devices.";
-  let changed = 0;
+  if (!fs.existsSync(root)) return;
   for (const locale of fs.readdirSync(root)) {
     const f = path.join(root, locale, "messages.json");
     if (!fs.existsSync(f)) continue;
     const m = JSON.parse(fs.readFileSync(f, "utf8"));
     if (m.extDesc && [...m.extDesc.message].length > 112) {
-      m.extDesc.message = short;
-      fs.writeFileSync(f, JSON.stringify(m, null, 2));
-      changed += 1;
+      throw new Error(`${locale}: extDesc is over 112 characters`);
     }
   }
-  return changed;
 }
 
 /** Drops the unapproved inlined faces (Open Sans, Source Code Pro) and points Inter at popup/fonts from any folder. */
@@ -186,8 +180,12 @@ export function patchLinks(js) {
       to("https://tdpvault.app/privacy/"),
     )
     .replace(
+      new RegExp(`https://(?:www\\.)?bitwarden\\.com/terms${end}`, "g"),
+      to("https://tdpvault.app/terms/"),
+    )
+    .replace(
       new RegExp(
-        `https://(?:www\\.)?bitwarden\\.com/(?:help|contact|blog|resources|learning|download|browser-start|products(?!/authenticator)|pricing|terms|email-preferences)${end}`,
+        `https://(?:www\\.)?bitwarden\\.com/(?:help|contact|blog|resources|learning|download|browser-start|products(?!/authenticator)|pricing|email-preferences)${end}`,
         "g",
       ),
       to(HELP),
@@ -258,7 +256,7 @@ export function iconsOnly(dir) {
   }
   const names = brandLocales(dir);
   console.log(`names: ${names.strings} translated strings in ${names.files} languages`);
-  shortenDescriptions(dir);
+  checkDescriptions(dir);
   // Only the extension's own pages need it: the popup and, when present, the options page.
   const pages = ["popup/index.html", "popup/options.html", "options/index.html"]
     .map((r) => path.join(dir, r))
