@@ -56,3 +56,10 @@ Do not use `build:bit*` or `dist:bit*` (they pull in `bitwarden_license`).
 - Specs updated: `product-switcher.service.spec.ts`, `org-switcher.component.spec.ts`.
 - Not changed: `moreFromBitwarden` / `passwordManager` locale strings (now unreferenced by these views),
   the Secrets Manager routes and landing page, and non-nav "Password Manager" text elsewhere.
+
+## Setup page after sign-up (#23)
+
+- `setup-extension.component.html` shows one picture of our extension (`src/images/tdp/extension-vault.png`)
+  in place of upstream's three videos, which showed its shield. `add-extension-videos.component.*`, the
+  whole `src/videos` folder and its line in `webpack.base.js` are deleted. If a sync brings them back,
+  delete them again: `scan-upstream.mjs` fails on any video or GIF in a build.

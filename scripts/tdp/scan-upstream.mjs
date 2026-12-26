@@ -75,6 +75,8 @@ export const ALLOWED = [
 ];
 
 const TEXT = /\.(?:js|mjs|css|html|svg|json|xml|webmanifest|txt)$/i;
+// By extension. An animated .webp passes: we ship still ones.
+const VIDEO = /\.(?:mp4|m4v|webm|mov|ogv|ogg|avi|mkv|mpe?g|gif|apng)$/i;
 const IMAGE = /\.(?:png|ico|svg|jpe?g|icns)$/i;
 
 function* walk(dir) {
@@ -139,6 +141,15 @@ export function scanDir(dir) {
       continue;
     }
     files++;
+    // We ship no video. Upstream's show its logo, which this scan cannot see inside a video.
+    if (VIDEO.test(rel)) {
+      found.push({
+        kind: "video",
+        file: rel,
+        what: "a video or animation. Look at it, then add it to ALLOWED if it is ours",
+      });
+      continue;
+    }
     const bytes = fs.readFileSync(file);
     if (IMAGE.test(rel)) {
       const was = IMAGES[crypto.createHash("sha256").update(bytes).digest("hex")];

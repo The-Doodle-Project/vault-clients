@@ -29,7 +29,6 @@ import {
   AddExtensionLaterDialogComponent,
   AddExtensionLaterDialogData,
 } from "./add-extension-later-dialog.component";
-import { AddExtensionVideosComponent } from "./add-extension-videos.component";
 
 export const SetupExtensionState = {
   Loading: "loading",
@@ -52,7 +51,6 @@ type SetupExtensionState = UnionOfValues<typeof SetupExtensionState>;
     LinkModule,
     SvgModule,
     RouterModule,
-    AddExtensionVideosComponent,
     ManuallyOpenExtensionComponent,
   ],
 })
