@@ -32,6 +32,7 @@ import { ClientType, HttpStatusCode } from "@bitwarden/common/enums";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
 import { BroadcasterService } from "@bitwarden/common/platform/abstractions/broadcaster.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -57,6 +58,7 @@ import {
 } from "@bitwarden/components";
 
 import { LoginComponentService, PasswordPolicies } from "./login-component.service";
+import { ssoRequiredFor } from "./tdp-sso-required";
 
 const BroadcasterSubscriptionId = "LoginComponent";
 
@@ -149,6 +151,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     private environmentService: EnvironmentService,
     private passwordPreloginService: PasswordPreloginService,
     private organizationInviteService: OrganizationInviteService,
+    private configService: ConfigService,
   ) {
     this.clientType = this.platformUtilsService.getClientType();
   }
@@ -296,12 +299,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   private async initSsoRequiredTracking() {
     const ssoRequiredCache = await firstValueFrom(this.ssoLoginService.ssoRequiredCache$);
 
-    // Only set up a subscription if there is actually a populated ssoRequiredCache
-    if (ssoRequiredCache == null || ssoRequiredCache.length < 1) {
-      return;
-    }
-
-    // React to both email and environment changes
+    // React to email, environment and (TDPVault) server settings changes
     combineLatest([
       // startWith email form field value (it could be empty, a remembered email, or pre-filled from query params)
       this.formGroup.controls.email.valueChanges.pipe(startWith(this.emailFormControl.value)),
@@ -309,15 +307,17 @@ export class LoginComponent implements OnInit, OnDestroy {
       // changes and re-evaluate the SSO required state accordingly. Web only ever uses the initial emission, because
       // changing environments on Web navigates the page.
       this.environmentService.globalEnvironment$,
+      // Starts empty, so that a server that does not answer cannot hold back the upstream rule
+      this.configService.serverConfig$.pipe(startWith(null)),
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([email, env]) => {
-        const emailValue = email?.toLowerCase();
-        const webVaultUrl = env.getWebVaultUrl();
-
-        this.ssoRequired = emailValue
-          ? ssoRequiredCache.some((e) => e.email === emailValue && e.webVaultUrl === webVaultUrl)
-          : false;
+      .subscribe(([email, env, config]) => {
+        this.ssoRequired = ssoRequiredFor(
+          email,
+          env.getWebVaultUrl(),
+          config?.settings,
+          ssoRequiredCache,
+        );
       });
   }
 

@@ -3,6 +3,8 @@ export class ServerSettings {
   suppressOnboardingInterstitials: boolean;
   disableEmailVerification: boolean;
   disableOpenInviteLinkEmailVerification: boolean;
+  /** TDPVault: the server only accepts single sign-on */
+  tdpSsoOnly: boolean;
 
   constructor(data?: Partial<ServerSettings>) {
     this.disableUserRegistration = data?.disableUserRegistration ?? false;
@@ -10,5 +12,6 @@ export class ServerSettings {
     this.disableEmailVerification = data?.disableEmailVerification ?? false;
     this.disableOpenInviteLinkEmailVerification =
       data?.disableOpenInviteLinkEmailVerification ?? false;
+    this.tdpSsoOnly = data?.tdpSsoOnly ?? false;
   }
 }

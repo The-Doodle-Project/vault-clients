@@ -39,6 +39,7 @@ export class ServerSettingsResponse extends BaseResponse {
   suppressOnboardingInterstitials: boolean = false;
   disableEmailVerification: boolean = false;
   disableOpenInviteLinkEmailVerification: boolean = false;
+  tdpSsoOnly: boolean = false;
 
   constructor(response: any) {
     super(response);
@@ -54,6 +55,7 @@ export class ServerSettingsResponse extends BaseResponse {
     this.disableOpenInviteLinkEmailVerification = !(
       this.getResponseProperty("EnableOpenInviteLinkEmailVerification") ?? true
     );
+    this.tdpSsoOnly = this.getResponseProperty("TdpSsoOnly") ?? false;
   }
 }
 
