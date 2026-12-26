@@ -312,12 +312,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([email, env, config]) => {
-        this.ssoRequired = ssoRequiredFor(
-          email,
-          env.getWebVaultUrl(),
-          config?.settings,
-          ssoRequiredCache,
-        );
+        this.ssoRequired = ssoRequiredFor(email, env, config, ssoRequiredCache);
       });
   }
 
