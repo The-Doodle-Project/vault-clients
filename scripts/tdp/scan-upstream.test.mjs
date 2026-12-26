@@ -113,3 +113,15 @@ test("ignores code identifiers", () => {
     [],
   );
 });
+
+test("any video in a build is a finding", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tdp-scan-"));
+  fs.mkdirSync(path.join(dir, "videos"));
+  fs.writeFileSync(path.join(dir, "index.html"), "<title>TDPVault</title>");
+  assert.equal(scanDir(dir).bad.length, 0);
+  fs.writeFileSync(path.join(dir, "videos", "new-login-item.mp4"), "x");
+  assert.deepEqual(
+    scanDir(dir).bad.map((f) => [f.kind, f.file]),
+    [["video", "videos/new-login-item.mp4"]],
+  );
+});
