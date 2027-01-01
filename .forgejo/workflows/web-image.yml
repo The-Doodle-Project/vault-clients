@@ -40,6 +40,8 @@ jobs:
           trap 'docker rm -f "$c" >/dev/null 2>&1 || true' EXIT
           docker cp "$c":/web-vault/index.html /tmp/index.html
           grep -q 'TDPVault' /tmp/index.html
+          # Without this link none of the server's hide rules (no Send menu and so on) apply.
+          grep -q 'css/vaultwarden.css' /tmp/index.html
           if grep -qi 'bitwarden' /tmp/index.html; then echo "index.html still says Bitwarden"; exit 1; fi
           echo "web vault output looks right"
           # Fleet brand check (STANDARD 8.10) on the whole build output, not just index.html.

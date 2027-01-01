@@ -35,6 +35,12 @@ Do not use `build:bit*` or `dist:bit*` (they pull in `bitwarden_license`).
 - Review `src/app-id.json` and `src/apple-app-site-association` (Bitwarden app IDs).
 - Delete the non-English locales; surface `gplAttribution` in an About/footer view.
 
+## The server's hide rules
+
+`src/index.html` loads `css/vaultwarden.css`, which the server renders from its settings (no Send menu when Sends are off,
+and so on). Rules that need a `vw-*` class on a template still do nothing here: our templates do not have those classes.
+Check: `node scripts/tdp/check-server-css.mjs <server binary> apps/web/build` (needs Chrome).
+
 ## Signed-in side nav brand (TDP-956)
 
 - Logo: `libs/components/src/navigation/nav-logo.component.html` no longer draws the Bitwarden
